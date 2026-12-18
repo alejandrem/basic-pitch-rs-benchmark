@@ -1,0 +1,17 @@
+# Ignorar archivos de audio pesados o con derechos de autor
+*.mp3
+*.MP3
+*.wav
+*.WAV
+*.flac
+*.ogg
+*.m4a
+
+# Archivos temporales y del sistema operativo
+.DS_Store
+Thumbs.db
+desktop.ini
+__pycache__/
+*.pyc
+.vscode/
+.idea/
