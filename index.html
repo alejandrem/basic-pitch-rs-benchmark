@@ -3,7 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>basic-pitch-rs · Documentación Técnica y Benchmark Neuronal</title>
+  <title>basic-pitch-rs · Monografía y Benchmark de Inferencia</title>
+  <meta name="description" content="Evaluación editorial interactiva de paridad, velocidad y deriva temporal entre basic-pitch-rs (Rust) y basic-pitch de Spotify (Python) sobre 5 obras de piano solo." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23111110'/%3E%3Ctext x='50%25' y='54%25' text-anchor='middle' dominant-baseline='middle' font-family='ui-monospace,Menlo,monospace' font-size='22' font-weight='700' fill='%23f4f4f0'%3ERS%3C/text%3E%3C/svg%3E" />
   <style>
     :root {
       --bg-page: #ffffff;
@@ -16,6 +18,11 @@
       --muted: #6e6e69;
       --accent: #111110;
       --accent-subtle: rgba(17, 17, 16, 0.05);
+      --series-rust: #111110;
+      --series-py: #8f8f88;
+      --series-rust-soft: rgba(17, 17, 16, 0.14);
+      --series-py-soft: rgba(110, 110, 105, 0.22);
+      --grid-line: rgba(17, 17, 16, 0.08);
       --serif: Georgia, "Times New Roman", Times, serif;
       --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
@@ -32,84 +39,93 @@
       --muted: #84847e;
       --accent: #f4f4f0;
       --accent-subtle: rgba(244, 244, 240, 0.06);
+      --series-rust: #f4f4f0;
+      --series-py: #787872;
+      --series-rust-soft: rgba(244, 244, 240, 0.16);
+      --series-py-soft: rgba(132, 132, 126, 0.22);
+      --grid-line: rgba(244, 244, 240, 0.08);
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    html {
-      scroll-behavior: smooth;
-    }
-
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
     body {
-      background-color: var(--bg-page);
+      background: var(--bg-page);
       color: var(--ink);
       font-family: var(--sans);
-      line-height: 1.65;
-      transition: background-color 0.2s ease, color 0.2s ease;
+      line-height: 1.62;
+      transition: background-color 0.22s ease, color 0.22s ease;
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Top Minimal Bar */
+    a { color: inherit; }
+
+    /* Top Bar */
     .topbar {
       position: sticky;
       top: 0;
       z-index: 40;
       background: color-mix(in srgb, var(--bg-page) 92%, transparent);
-      backdrop-filter: blur(8px);
+      backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
     }
-
     .topbar-inner {
-      max-width: 1200px;
+      max-width: 1180px;
       margin: 0 auto;
       padding: 0 32px;
-      height: 60px;
+      height: 62px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
+      gap: 20px;
     }
-
-    .topbar-brand {
-      display: flex;
+    .brand {
+      display: inline-flex;
       align-items: center;
-      gap: 12px;
+      gap: 11px;
       text-decoration: none;
-      color: var(--ink);
     }
-
-    .topbar-mark {
+    .brand-mark {
       font-family: var(--mono);
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
       letter-spacing: 0.08em;
       padding: 3px 7px;
       border: 1px solid var(--ink);
-      border-radius: 4px;
+      border-radius: 3px;
     }
-
-    .topbar-title {
-      font-size: 14px;
-      font-weight: 600;
+    .brand-name {
+      font-family: var(--serif);
+      font-size: 16px;
+      font-weight: 700;
       letter-spacing: -0.01em;
     }
-
-    .topbar-right {
+    .nav-links {
       display: flex;
       align-items: center;
-      gap: 14px;
-    }
-
-    .topbar-spec {
+      gap: 24px;
       font-family: var(--mono);
       font-size: 11px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
       color: var(--muted);
     }
-
+    .nav-links a { text-decoration: none; transition: color 0.15s ease; }
+    .nav-links a:hover { color: var(--ink); }
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .nav-v1 {
+      font-family: var(--mono);
+      font-size: 11px;
+      text-decoration: none;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border-strong);
+      padding-bottom: 1px;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+    .nav-v1:hover { color: var(--ink); border-color: var(--ink); }
     .theme-switch {
       display: inline-flex;
       border: 1px solid var(--border);
@@ -117,7 +133,6 @@
       padding: 2px;
       background: var(--bg-surface);
     }
-
     .theme-btn {
       border: none;
       background: transparent;
@@ -129,72 +144,69 @@
       cursor: pointer;
       transition: all 0.15s ease;
     }
-
     .theme-btn.active {
       background: var(--ink);
       color: var(--bg-page);
       font-weight: 600;
     }
 
-    /* Full-Width Editorial Title Hero (Above the Sidebar Layout) */
-    .hero-header {
-      border-bottom: 1px solid var(--border);
-      padding: 72px 0 64px;
-      background: var(--bg-page);
-    }
-
-    .hero-container {
-      max-width: 1200px;
+    .container {
+      max-width: 1180px;
       margin: 0 auto;
       padding: 0 32px;
     }
 
-    .hero-meta-line {
+    /* Editorial Hero */
+    .hero {
+      padding: 72px 0 56px;
+      border-bottom: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: 1.12fr 0.88fr;
+      gap: 48px;
+      align-items: center;
+    }
+    .hero-eyebrow {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       font-family: var(--mono);
       font-size: 11px;
-      letter-spacing: 0.14em;
+      letter-spacing: 0.13em;
       text-transform: uppercase;
       color: var(--muted);
-      margin-bottom: 22px;
+      margin-bottom: 20px;
     }
-
-    .hero-dot {
-      width: 4px;
-      height: 4px;
+    .dot {
+      width: 3px;
+      height: 3px;
       border-radius: 50%;
       background: var(--border-strong);
     }
-
-    .hero-title {
+    .hero h1 {
       font-family: var(--serif);
-      font-size: clamp(2.4rem, 4.4vw, 3.65rem);
+      font-size: clamp(2.55rem, 4.6vw, 4rem);
       font-weight: 700;
-      line-height: 1.08;
-      letter-spacing: -0.025em;
-      color: var(--ink);
-      max-width: 880px;
+      line-height: 1.06;
+      letter-spacing: -0.028em;
       margin-bottom: 22px;
     }
-
-    .hero-abstract {
-      font-size: 16.5px;
-      line-height: 1.68;
-      color: var(--ink-body);
-      max-width: 740px;
-      margin-bottom: 34px;
+    .hero h1 em {
+      font-style: italic;
+      font-weight: 400;
     }
-
+    .hero-abstract {
+      font-size: 16px;
+      line-height: 1.72;
+      color: var(--ink-body);
+      max-width: 54ch;
+      margin-bottom: 30px;
+    }
     .hero-actions {
       display: flex;
       flex-wrap: wrap;
-      align-items: center;
       gap: 12px;
     }
-
     .btn-solid {
       display: inline-flex;
       align-items: center;
@@ -204,16 +216,12 @@
       text-decoration: none;
       font-size: 13px;
       font-weight: 600;
-      padding: 10px 18px;
-      border-radius: 7px;
+      padding: 11px 20px;
+      border-radius: 6px;
       border: 1px solid var(--ink);
       transition: opacity 0.15s ease;
     }
-
-    .btn-solid:hover {
-      opacity: 0.88;
-    }
-
+    .btn-solid:hover { opacity: 0.86; }
     .btn-outline {
       display: inline-flex;
       align-items: center;
@@ -223,395 +231,1377 @@
       text-decoration: none;
       font-size: 13px;
       font-weight: 500;
-      padding: 10px 16px;
-      border-radius: 7px;
+      padding: 11px 18px;
+      border-radius: 6px;
       border: 1px solid var(--border-strong);
       transition: background-color 0.15s ease, border-color 0.15s ease;
     }
+    .btn-outline:hover { background: var(--bg-surface); border-color: var(--ink); }
 
-    .btn-outline:hover {
+    /* Monochrome Piano-Roll Plate */
+    .plate {
       background: var(--bg-surface);
-      border-color: var(--ink);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 20px;
     }
-
-    /* Two-Column Documentation Shell (Appears Below Title Hero) */
-    .doc-shell {
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 52px 32px 84px;
-      display: grid;
-      grid-template-columns: 240px minmax(0, 1fr);
-      gap: 56px;
-      align-items: start;
-    }
-
-    /* Sticky Sidebar Index — slides in smoothly once scrolled past hero */
-    .sidebar {
-      position: sticky;
-      top: 84px;
-      opacity: 0;
-      visibility: hidden;
-      transform: translateY(10px);
-      pointer-events: none;
-      transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s ease;
-    }
-
-    .sidebar.is-visible {
-      opacity: 1;
-      visibility: visible;
-      transform: translateY(0);
-      pointer-events: auto;
-    }
-
-    .sidebar-label {
+    .plate-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border);
       font-family: var(--mono);
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.16em;
+      font-size: 10.5px;
+      letter-spacing: 0.08em;
       text-transform: uppercase;
       color: var(--muted);
-      padding-bottom: 10px;
+    }
+    .legend {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--ink-body);
+      text-transform: none;
+      letter-spacing: 0;
+    }
+    .leg-item { display: inline-flex; align-items: center; gap: 6px; }
+    .swatch { width: 12px; height: 4px; border-radius: 1px; display: inline-block; }
+    .swatch.rust { background: var(--series-rust); }
+    .swatch.py { background: var(--series-py); }
+    .piano-canvas {
+      width: 100%;
+      height: 196px;
+      background: var(--bg-page);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      display: block;
+    }
+    .plate-foot {
+      margin-top: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .seg-toggle {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 2px;
+      background: var(--bg-page);
+    }
+    .seg-toggle button {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 10.5px;
+      padding: 5px 10px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .seg-toggle button.active {
+      background: var(--ink);
+      color: var(--bg-page);
+      font-weight: 600;
+    }
+    .plate-note {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--muted);
+    }
+
+    /* Editorial KPI Ledger */
+    .ledger {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
       border-bottom: 1px solid var(--border);
-      margin-bottom: 12px;
     }
-
-    .toc-list {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
+    .ledger-cell {
+      padding: 30px 24px 28px 0;
+      border-right: 1px solid var(--border);
+      padding-left: 24px;
     }
-
-    .toc-link {
-      display: flex;
-      align-items: baseline;
-      gap: 10px;
-      text-decoration: none;
+    .ledger-cell:first-child { padding-left: 0; }
+    .ledger-cell:last-child { border-right: none; padding-right: 0; }
+    .ledger-k {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
       color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .ledger-v {
+      font-family: var(--serif);
+      font-size: clamp(2rem, 3vw, 2.75rem);
+      font-weight: 700;
+      line-height: 1.05;
+      letter-spacing: -0.025em;
+      margin-bottom: 8px;
+      font-variant-numeric: tabular-nums;
+    }
+    .ledger-v span {
+      font-family: var(--mono);
+      font-size: 0.45em;
+      font-weight: 500;
+      color: var(--muted);
+    }
+    .ledger-d {
       font-size: 13px;
-      padding: 7px 10px;
-      border-left: 2px solid transparent;
-      border-radius: 0 6px 6px 0;
-      transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+      color: var(--ink-body);
     }
 
-    .toc-link:hover {
-      color: var(--ink);
-      background: var(--accent-subtle);
+    /* Sections */
+    section.block {
+      padding: 68px 0;
+      border-bottom: 1px solid var(--border);
     }
-
-    .toc-link.active {
-      color: var(--ink);
-      font-weight: 600;
-      border-left-color: var(--ink);
-      background: var(--accent-subtle);
-    }
-
-    .toc-num {
-      font-family: var(--mono);
-      font-size: 10.5px;
-      color: var(--muted);
-    }
-
-    .toc-link.active .toc-num {
-      color: var(--ink);
-    }
-
-    .sidebar-footer {
-      margin-top: 24px;
-      padding-top: 16px;
-      border-top: 1px solid var(--border);
-      font-family: var(--mono);
-      font-size: 10.5px;
-      color: var(--muted);
-      line-height: 1.5;
-    }
-
-    /* Main Technical Content Column */
-    .doc-content {
+    section.block.no-border { border-bottom: none; }
+    .sec-head {
       display: flex;
-      flex-direction: column;
-      gap: 64px;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 24px;
+      flex-wrap: wrap;
+      margin-bottom: 30px;
     }
-
-    .doc-section {
-      scroll-margin-top: 88px;
-    }
-
-    .section-kicker {
+    .sec-kicker {
       font-family: var(--mono);
       font-size: 10.5px;
-      font-weight: 600;
-      letter-spacing: 0.15em;
+      letter-spacing: 0.14em;
       text-transform: uppercase;
       color: var(--muted);
       margin-bottom: 8px;
     }
-
-    h2 {
+    .sec-head h2 {
       font-family: var(--serif);
-      font-size: 1.85rem;
+      font-size: clamp(1.75rem, 2.8vw, 2.35rem);
       font-weight: 700;
       letter-spacing: -0.02em;
-      line-height: 1.2;
+      line-height: 1.14;
+    }
+    .sec-desc {
+      max-width: 52ch;
+      font-size: 14.5px;
+      color: var(--ink-body);
+    }
+    .sec-desc code {
+      font-family: var(--mono);
+      font-size: 12.5px;
+      background: var(--bg-elevated);
+      padding: 1px 5px;
+      border-radius: 3px;
+    }
+
+    /* Interactive Track Selector */
+    .track-strip {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--bg-surface);
+      margin-bottom: 22px;
+    }
+    .track-tab {
+      text-align: left;
+      background: transparent;
+      border: none;
+      border-right: 1px solid var(--border);
+      padding: 16px 16px 15px;
       color: var(--ink);
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+      font-family: inherit;
+    }
+    .track-tab:last-child { border-right: none; }
+    .track-tab:hover { background: var(--bg-elevated); }
+    .track-tab.active {
+      background: var(--ink);
+      color: var(--bg-page);
+    }
+    .track-tab-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .track-tab.active .track-tab-top {
+      color: color-mix(in srgb, var(--bg-page) 72%, transparent);
+    }
+    .track-tab-title {
+      font-family: var(--serif);
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.25;
+      margin-bottom: 2px;
+    }
+    .track-tab-composer {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .track-tab.active .track-tab-composer {
+      color: color-mix(in srgb, var(--bg-page) 78%, transparent);
+    }
+
+    /* Dossier Inspector (Balanced Full-Width Editorial Layout) */
+    .dossier {
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      background: var(--bg-surface);
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+    .dos-body {
+      display: grid;
+      grid-template-columns: 1.12fr 0.88fr;
+      gap: 24px;
+      align-items: start;
+    }
+    .tax-list-wide {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px 22px;
+      font-family: var(--mono);
+      font-size: 11px;
+    }
+    @media (max-width: 980px) {
+      .dos-body { grid-template-columns: 1fr; }
+      .tax-list-wide { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 560px) {
+      .tax-list-wide { grid-template-columns: 1fr; }
+    }
+    .yt-facade {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border: none;
+      padding: 0;
+      background: #0c0c0b;
+      cursor: pointer;
+      display: block;
+      overflow: hidden;
+    }
+    .yt-facade img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.84;
+      filter: grayscale(100%) contrast(1.05);
+      transition: opacity 0.2s ease, transform 0.25s ease, filter 0.25s ease;
+      display: block;
+    }
+    .yt-facade:hover img {
+      opacity: 0.96;
+      filter: grayscale(0%) contrast(1.02);
+      transform: scale(1.02);
+    }
+    .yt-play {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 58px;
+      height: 40px;
+      border-radius: 8px;
+      background: rgba(17, 17, 16, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.18s ease, background-color 0.18s ease;
+    }
+    .yt-facade:hover .yt-play {
+      transform: translate(-50%, -50%) scale(1.08);
+      background: #111110;
+    }
+    .yt-play::after {
+      content: "";
+      border-style: solid;
+      border-width: 7px 0 7px 13px;
+      border-color: transparent transparent transparent #f4f4f0;
+      margin-left: 3px;
+    }
+    .yt-badge {
+      position: absolute;
+      left: 10px;
+      bottom: 10px;
+      font-family: var(--mono);
+      font-size: 9.5px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #f4f4f0;
+      background: rgba(17, 17, 16, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 3px 8px;
+      border-radius: 4px;
+    }
+    .yt-file-msg {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 18px;
+      text-align: center;
+      background: #141413;
+      color: #f4f4f0;
+      font-family: var(--mono);
+      font-size: 11px;
+      line-height: 1.5;
+    }
+    .yt-file-msg a {
+      color: #111110;
+      background: #f4f4f0;
+      padding: 6px 12px;
+      border-radius: 4px;
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .dos-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding-bottom: 18px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+    .dos-title {
+      font-family: var(--serif);
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+    .dos-composer {
+      font-family: var(--serif);
+      font-style: italic;
+      font-weight: 400;
+      color: var(--muted);
+    }
+    .dos-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .tag {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--ink-body);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-page);
+      padding: 2px 8px;
+      border-radius: 3px;
+    }
+    .tag.solid {
+      background: var(--ink);
+      color: var(--bg-page);
+      border-color: var(--ink);
+    }
+    .dos-links {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .dos-links a {
+      font-family: var(--mono);
+      font-size: 11px;
+      text-decoration: none;
+      padding: 6px 11px;
+      border: 1px solid var(--border-strong);
+      border-radius: 5px;
+      background: var(--bg-page);
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .dos-links a:hover { border-color: var(--ink); background: var(--bg-elevated); }
+
+    .metrics-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+    .m-card {
+      background: var(--bg-page);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 13px 14px;
+    }
+    .m-label {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .m-val {
+      font-family: var(--serif);
+      font-size: 1.55rem;
+      font-weight: 700;
+      margin-top: 4px;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+    }
+    .m-sub {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 5px;
+    }
+
+    .comp-group { margin-bottom: 18px; }
+    .comp-group:last-child { margin-bottom: 0; }
+    .comp-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      color: var(--ink-body);
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+    .bar-rail {
+      height: 10px;
+      background: var(--bg-elevated);
+      border-radius: 3px;
+      overflow: hidden;
+      margin-bottom: 6px;
+    }
+    .bar-fill {
+      height: 100%;
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .bar-fill.py { background: var(--series-py); }
+    .bar-fill.rs { background: var(--series-rust); }
+
+    .mini-chart-box {
+      margin-top: 20px;
+      margin-bottom: 0;
+    }
+    .mini-chart-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .mini-chart-note {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px 12px;
+      line-height: 1.45;
+    }
+
+    .side-box {
+      background: var(--bg-page);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 18px;
       margin-bottom: 14px;
     }
-
-    .section-desc {
-      font-size: 15px;
-      color: var(--ink-body);
-      max-width: 680px;
-      margin-bottom: 26px;
+    .side-box:last-child { margin-bottom: 0; }
+    .side-title {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
     }
-
-    /* Architecture & Scope Spec Grid */
-    .spec-grid {
+    .drift-grid {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 14px;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      text-align: center;
+    }
+    .drift-cell {
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      border-radius: 4px;
+      padding: 11px 6px;
+    }
+    .drift-cell .lbl {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .drift-cell .num {
+      font-family: var(--serif);
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-top: 3px;
+      font-variant-numeric: tabular-nums;
     }
 
-    .spec-card {
+    .tax-bar {
+      display: flex;
+      height: 10px;
+      border-radius: 2px;
+      overflow: hidden;
+      background: var(--bg-elevated);
+      margin-bottom: 14px;
+      gap: 1px;
+    }
+    .tax-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px 14px;
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+    .tax-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--ink-body);
+    }
+    .tax-left { display: inline-flex; align-items: center; gap: 7px; }
+    .tax-dot { width: 8px; height: 8px; border-radius: 1px; flex-shrink: 0; }
+
+    /* Interactive Chart Panel */
+    .chart-panel {
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
       background: var(--bg-surface);
+      padding: 24px;
+    }
+    .chart-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .chart-tabs {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 2px;
+      background: var(--bg-page);
+      gap: 2px;
+    }
+    .chart-tab {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 6px 13px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .chart-tab.active {
+      background: var(--ink);
+      color: var(--bg-page);
+      font-weight: 600;
+    }
+    .chart-stage { width: 100%; overflow-x: auto; }
+    .chart-stage svg { width: 100%; min-width: 640px; height: auto; display: block; }
+    .chart-foot {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--muted);
+    }
+
+    /* Editorial Findings */
+    .notes-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 18px 20px;
+      overflow: hidden;
+      background: var(--bg-surface);
+    }
+    .note-item {
+      padding: 26px 28px;
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+    .note-item:nth-child(2n) { border-right: none; }
+    .note-item:nth-last-child(-n+2) { border-bottom: none; }
+    .note-num {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .note-item h3 {
+      font-family: var(--serif);
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      line-height: 1.25;
+    }
+    .note-item p {
+      font-size: 13.8px;
+      color: var(--ink-body);
+      line-height: 1.65;
+    }
+    .note-item code {
+      font-family: var(--mono);
+      font-size: 12px;
+      background: var(--bg-elevated);
+      padding: 1px 4px;
+      border-radius: 3px;
     }
 
-    .spec-card-tag {
+    /* PNG Artifacts Gallery */
+    .artifact-stage {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--bg-page);
+      padding: 12px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: zoom-in;
+      transition: border-color 0.15s ease;
+    }
+    .artifact-stage:hover { border-color: var(--ink); }
+    .artifact-stage img {
+      width: 100%;
+      max-height: 520px;
+      object-fit: contain;
+      display: block;
+      border-radius: 4px;
+    }
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+    .shot {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--bg-surface);
+      cursor: zoom-in;
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+    .shot:hover { border-color: var(--ink); transform: translateY(-2px); }
+    .shot img {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
+      display: block;
+      background: var(--bg-elevated);
+    }
+    .shot figcaption {
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+    }
+    .shot figcaption span:last-child {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--muted);
+    }
+
+    /* Lightbox */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(12, 12, 11, 0.92);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img {
+      max-width: min(1100px, 95vw);
+      max-height: 88vh;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+    .lb-close {
+      position: fixed;
+      top: 18px;
+      right: 22px;
+      background: rgba(255,255,255,0.08);
+      color: #f4f4f0;
+      border: 1px solid rgba(255,255,255,0.22);
+      border-radius: 4px;
+      padding: 6px 12px;
+      font-family: var(--mono);
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    /* Repos + Contact */
+    .repo-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+    .repo-card {
+      text-decoration: none;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg-surface);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .repo-card:hover { border-color: var(--ink); background: var(--bg-elevated); }
+    .repo-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+    }
+    .repo-top strong {
+      font-family: var(--serif);
+      font-size: 1.05rem;
+    }
+    .repo-top span {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--muted);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .repo-card p { font-size: 13px; color: var(--ink-body); }
+
+    .roadmap-card {
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      background: var(--bg-surface);
+      padding: 28px 30px;
+      margin-bottom: 24px;
+    }
+    .roadmap-k {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .roadmap-title {
+      font-family: var(--serif);
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 10px;
+      line-height: 1.25;
+    }
+    .roadmap-lead {
+      font-size: 14.5px;
+      line-height: 1.65;
+      color: var(--ink-body);
+      max-width: 78ch;
+      margin-bottom: 18px;
+    }
+    .roadmap-list {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+    .roadmap-item {
+      border: 1px solid var(--border);
+      background: var(--bg-page);
+      border-radius: 6px;
+      padding: 14px 16px;
+    }
+    .roadmap-item strong {
+      display: block;
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink);
+      margin-bottom: 5px;
+    }
+    .roadmap-item span {
+      display: block;
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--ink-body);
+    }
+    .roadmap-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+    .roadmap-note {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .btn-gh {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 10px 18px;
+      border-radius: 6px;
+      background: var(--ink);
+      color: var(--bg-page);
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-decoration: none;
+      border: 1px solid var(--ink);
+      transition: opacity 0.15s ease, transform 0.15s ease;
+    }
+    .btn-gh:hover {
+      opacity: 0.88;
+      transform: translateY(-1px);
+    }
+    .btn-gh svg {
+      width: 17px;
+      height: 17px;
+      fill: currentColor;
+      flex-shrink: 0;
+    }
+    @media (max-width: 820px) {
+      .roadmap-list { grid-template-columns: 1fr; }
+    }
+
+    .author-bar {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg-surface);
+      padding: 26px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .author-k {
       font-family: var(--mono);
       font-size: 10px;
       letter-spacing: 0.14em;
       text-transform: uppercase;
       color: var(--muted);
-      margin-bottom: 6px;
+      margin-bottom: 4px;
     }
-
-    .spec-card-title {
-      font-size: 14.5px;
-      font-weight: 600;
-      color: var(--ink);
-      margin-bottom: 6px;
+    .author-name {
+      font-family: var(--serif);
+      font-size: 1.4rem;
+      font-weight: 700;
+      margin-bottom: 2px;
     }
+    .author-sub { font-size: 13.5px; color: var(--ink-body); }
 
-    .spec-card-text {
-      font-size: 13px;
-      color: var(--ink-body);
-      line-height: 1.55;
-    }
-
-    /* Repository Directory Table/Cards */
-    .repo-stack {
-      display: flex;
-      flex-direction: column;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      overflow: hidden;
-      background: var(--bg-page);
-    }
-
-    .repo-row {
-      display: grid;
-      grid-template-columns: 230px minmax(0, 1fr) auto;
-      align-items: center;
-      gap: 20px;
-      padding: 18px 22px;
-      text-decoration: none;
-      color: var(--ink);
-      border-bottom: 1px solid var(--border);
-      transition: background-color 0.15s ease;
-    }
-
-    .repo-row:last-child {
-      border-bottom: none;
-    }
-
-    .repo-row:hover {
-      background: var(--bg-surface);
-    }
-
-    .repo-id {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-family: var(--mono);
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--ink);
-    }
-
-    .repo-summary {
-      font-size: 13.5px;
-      color: var(--ink-body);
-    }
-
-    .repo-badge {
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 26px 0 42px;
       font-family: var(--mono);
       font-size: 11px;
       color: var(--muted);
-      border: 1px solid var(--border);
-      padding: 3px 9px;
-      border-radius: 5px;
-      white-space: nowrap;
+    }
+    .foot-inner {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
     }
 
-    .repo-row:hover .repo-badge {
-      border-color: var(--ink);
+    @media (max-width: 980px) {
+      .hero { grid-template-columns: 1fr; padding-top: 48px; }
+      .ledger { grid-template-columns: repeat(2, 1fr); }
+      .ledger-cell { padding-left: 0; border-right: none; border-bottom: 1px solid var(--border); }
+      .ledger-cell:nth-child(n+3) { border-bottom: none; }
+      .track-strip { grid-template-columns: repeat(2, 1fr); }
+      .track-tab { border-bottom: 1px solid var(--border); }
+      .dossier { grid-template-columns: 1fr; }
+      .repo-grid { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+    }
+    @media (max-width: 640px) {
+      .container, .topbar-inner { padding: 0 20px; }
+      .ledger { grid-template-columns: 1fr; }
+      .ledger-cell:nth-child(3) { border-bottom: 1px solid var(--border); }
+      .metrics-row { grid-template-columns: repeat(2, 1fr); }
+      .notes-grid, .gallery { grid-template-columns: 1fr; }
+      .note-item { border-right: none; }
+      .note-item:nth-last-child(2) { border-bottom: 1px solid var(--border); }
+      .track-strip { grid-template-columns: 1fr; }
+      .tax-list { grid-template-columns: 1fr; }
+      .env-grid { grid-template-columns: repeat(2, 1fr); }
+      .midi-grid { grid-template-columns: 1fr; }
+    }
+    /* Floating Collapsible Hardware Sidebar */
+    .env-dock {
+      position: fixed;
+      right: 16px;
+      top: 86px;
+      z-index: 60;
+      display: flex;
+      align-items: flex-start;
+      pointer-events: none;
+    }
+    .env-tab {
+      pointer-events: auto;
+      width: 44px;
+      height: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--ink);
+      color: var(--bg-page);
+      border: 1px solid var(--ink);
+      border-radius: 8px;
+      padding: 0;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.14);
+      transition: opacity 0.16s ease, transform 0.16s ease;
+    }
+    .env-tab:hover { opacity: 0.88; transform: scale(1.04); }
+    .env-dock.is-open .env-tab { display: none; }
+    .env-drawer {
+      pointer-events: auto;
+      width: 288px;
+      max-width: calc(100vw - 32px);
+      background: var(--bg-page);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.16);
+      padding: 18px 20px 20px;
+      transform: translateX(16px);
+      opacity: 0;
+      visibility: hidden;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease, visibility 0.18s ease;
+      position: fixed;
+      right: 16px;
+      top: 86px;
+    }
+    .env-dock.is-open .env-drawer {
+      transform: translateX(0);
+      opacity: 1;
+      visibility: visible;
+    }
+    .env-drawer-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .env-drawer-kicker {
+      font-family: var(--mono);
+      font-size: 9.5px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+    .env-drawer-title {
+      font-family: var(--serif);
+      font-size: 1.08rem;
+      font-weight: 700;
+      line-height: 1.2;
       color: var(--ink);
     }
-
-    /* Roadmap / Upcoming Benchmark Placeholder */
-    .status-panel {
+    .env-close {
+      border: 1px solid var(--border-strong);
       background: var(--bg-surface);
+      color: var(--ink);
+      font-family: var(--mono);
+      font-size: 10.5px;
+      padding: 4px 8px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+      flex-shrink: 0;
+    }
+    .env-close:hover { border-color: var(--ink); background: var(--bg-elevated); }
+    .env-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .env-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+      font-family: var(--mono);
+      font-size: 11px;
+    }
+    .env-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .env-row .ek {
+      font-size: 9.5px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+    .env-row .ev {
+      font-weight: 600;
+      color: var(--ink);
+      text-align: right;
+    }
+    .env-foot {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+    /* Embedded Video & MIDI Downloads inside Inspector */
+    .video-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 5px;
+      overflow: hidden;
       border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      margin-bottom: 12px;
+    }
+    .video-wrap iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+    .yt-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .yt-caption {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--muted);
+    }
+    .yt-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 5px;
+      background: var(--ink);
+      color: var(--bg-page);
+      border: 1px solid var(--ink);
+      transition: opacity 0.15s ease;
+    }
+    .yt-btn:hover { opacity: 0.85; }
+    .midi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .midi-link {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      text-decoration: none;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      border-radius: 5px;
+      padding: 9px 11px;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .midi-link:hover {
+      border-color: var(--ink);
+      background: var(--bg-elevated);
+    }
+    .midi-link .ml-k {
+      font-family: var(--mono);
+      font-size: 9.5px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .midi-link .ml-v {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .midi-link.primary {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--bg-page);
+    }
+    .midi-link.primary .ml-k { color: color-mix(in srgb, var(--bg-page) 72%, transparent); }
+    .midi-link.primary .ml-v { color: var(--bg-page); }
+    .midi-link.primary:hover { opacity: 0.88; }
+    /* Interactive MIDI Player & Falling-Notes Keyboard */
+    .mp-card {
+      border: 1px solid var(--border-strong);
       border-radius: 10px;
-      padding: 22px 24px;
+      background: var(--bg-surface);
+      padding: 20px;
       display: flex;
       flex-direction: column;
       gap: 14px;
     }
-
-    .status-row {
+    .mp-top {
       display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 16px;
-      padding-bottom: 14px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .status-row:last-child {
-      border-bottom: none;
-      padding-bottom: 0;
-    }
-
-    .status-title {
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--ink);
-    }
-
-    .status-sub {
-      font-size: 13px;
-      color: var(--muted);
-    }
-
-    .status-pill {
-      font-family: var(--mono);
-      font-size: 10.5px;
-      padding: 3px 8px;
-      border-radius: 4px;
-      border: 1px solid var(--border-strong);
-      color: var(--ink);
-      white-space: nowrap;
-    }
-
-    /* Service Contact Block */
-    .contact-card {
-      background: var(--bg-surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 26px 28px;
-      display: flex;
-      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 20px;
+      gap: 12px;
+      flex-wrap: wrap;
     }
-
-    .contact-role {
+    .mp-selectors {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .mp-select {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      padding: 7px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      background: var(--bg-page);
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .mp-ver-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .mp-ver-card {
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      background: var(--bg-page);
+      padding: 8px 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .mp-ver-card:hover {
+      border-color: var(--ink);
+      background: var(--bg-elevated);
+    }
+    .mp-ver-card.active {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--bg-page);
+    }
+    .mp-vc-top {
+      display: none;
+    }
+    .mp-vc-title {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
+    .mp-dl {
+      text-decoration: none;
       font-family: var(--mono);
       font-size: 10.5px;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--muted);
-      margin-bottom: 4px;
-    }
-
-    .contact-author {
-      font-family: var(--serif);
-      font-size: 1.45rem;
-      font-weight: 700;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 4px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
       color: var(--ink);
-      margin-bottom: 4px;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
     }
-
-    .contact-note {
-      font-size: 13.5px;
-      color: var(--ink-body);
+    .mp-dl:hover { border-color: var(--ink); background: var(--bg-elevated); }
+    .mp-ver-card.active .mp-dl {
+      background: var(--bg-page);
+      color: var(--ink);
+      border-color: var(--bg-page);
     }
-
-    .contact-actions {
+    @media (max-width: 720px) {
+      .mp-ver-grid { grid-template-columns: 1fr; }
+    }
+    .mp-canvas {
+      width: 100%;
+      height: auto;
+      aspect-ratio: 1040 / 560;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--bg-page);
+      display: block;
+    }
+    .mp-controls {
       display: flex;
-      flex-wrap: wrap;
+      align-items: center;
       gap: 10px;
+      flex-wrap: wrap;
     }
-
-    @media (max-width: 920px) {
-      .doc-shell {
-        grid-template-columns: 1fr;
-        gap: 32px;
-        padding-top: 32px;
-      }
-
-      .sidebar {
-        position: static;
-        opacity: 1;
-        visibility: visible;
-        transform: none;
-        pointer-events: auto;
-        border-bottom: 1px solid var(--border);
-        padding-bottom: 18px;
-      }
-
-      .toc-list {
-        flex-direction: row;
-        flex-wrap: wrap;
-        gap: 6px;
-      }
-
-      .toc-link {
-        border-left: none;
-        border: 1px solid var(--border);
-        border-radius: 6px;
-      }
-
-      .toc-link.active {
-        border-color: var(--ink);
-      }
-
-      .sidebar-footer,
-      .topbar-spec {
-        display: none;
-      }
-
-      .spec-grid {
-        grid-template-columns: 1fr;
-      }
-
-      .repo-row {
-        grid-template-columns: 1fr;
-        gap: 8px;
-      }
-
-      .repo-badge {
-        justify-self: start;
-      }
+    .mp-play {
+      background: var(--ink);
+      color: var(--bg-page);
+      border: 1px solid var(--ink);
+      border-radius: 6px;
+      padding: 8px 16px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s ease;
+      white-space: nowrap;
     }
+    .mp-play:hover { opacity: 0.86; }
+    .mp-btn {
+      background: var(--bg-page);
+      color: var(--ink);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      padding: 7px 11px;
+      font-family: var(--mono);
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .mp-btn:hover { border-color: var(--ink); }
+    .mp-seek {
+      flex: 1;
+      min-width: 140px;
+      accent-color: var(--ink);
+      cursor: pointer;
+    }
+    .mp-time {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      min-width: 82px;
+      text-align: right;
+    }
+    .mp-vol-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--muted);
+    }
+    .mp-vol {
+      width: 72px;
+      accent-color: var(--ink);
+      cursor: pointer;
+    }
+    .mp-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--muted);
+    }
+    .midi-play-row {
+      margin-top: 10px;
+      display: flex;
+      justify-content: flex-end;
+    }
+    .midi-play-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink);
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      border-bottom: 1px solid var(--border-strong);
+      padding-bottom: 1px;
+      transition: border-color 0.15s ease;
+    }
+    .midi-play-btn:hover { border-color: var(--ink); }
   </style>
 </head>
 <body>
-  <!-- Sticky Top Header -->
+  <!-- Sticky Top Bar -->
   <header class="topbar">
     <div class="topbar-inner">
-      <a class="topbar-brand" href="#top">
-        <span class="topbar-mark">RS // PY</span>
-        <span class="topbar-title">basic-pitch-rs-benchmark</span>
+      <a class="brand" href="#top">
+        <span class="brand-mark">RS // PY</span>
+        <span class="brand-name">basic-pitch-rs</span>
       </a>
 
-      <div class="topbar-right">
-        <span class="topbar-spec">AUDITORÍA DE INFERENCIA · CNN</span>
+      <nav class="nav-links" aria-label="Navegación principal">
+        <a href="#obras">Estudio</a>
+        <a href="#graficas">Gráficas</a>
+        <a href="#auditoria">Auditoría</a>
+        <a href="#artefactos">Capturas</a>
+      </nav>
+
+      <div class="nav-right">
         <div class="theme-switch" role="group" aria-label="Tema visual">
           <button type="button" class="theme-btn active" id="btn-light">Claro</button>
           <button type="button" class="theme-btn" id="btn-dark">Oscuro</button>
@@ -620,267 +1610,1579 @@
     </div>
   </header>
 
-  <!-- Editorial Title Header -->
-  <section class="hero-header" id="top">
-    <div class="hero-container">
-      <div class="hero-meta-line">
-        <span>DOCUMENTACIÓN DE RED NEURONAL</span>
-        <span class="hero-dot"></span>
-        <span>TRANSCRIPCIÓN POLIFÓNICA MP3 → MIDI</span>
-        <span class="hero-dot"></span>
-        <span>RUST NATIVO VS. SPOTIFY PYTHON</span>
+  <main class="container" id="top">
+    <!-- Editorial Hero -->
+    <section class="hero">
+      <div>
+        <div class="hero-eyebrow">
+          <span>Monografía experimental</span>
+          <span class="dot"></span>
+          <span>5 obras de piano solo</span>
+          <span class="dot"></span>
+          <span>20m 24s</span>
+        </div>
+        <h1>
+          Paridad neuronal en <em>Rust nativo</em> frente a Spotify.
+        </h1>
+        <p class="hero-abstract">
+          Comparativa directa entre <strong>basic-pitch-rs v0.2.0</strong> (Rust) y
+          <strong>basic-pitch v0.4.0</strong> (Spotify, Python). La versión en Rust se compiló y ejecutó
+          <strong>únicamente en CPU</strong>, mientras que la versión en Python utilizó
+          <strong>CPU y GPU</strong>.
+        </p>
+        <div class="hero-actions">
+          <a class="btn-solid" href="downloads/basic-pitch-rs-pesos-icassp-2022.zip" download="basic-pitch-rs-pesos-icassp-2022.zip">Descargar pesos (.zip) ↓</a>
+          <a class="btn-outline" href="https://github.com/alejandrem/basic-pitch-rs" target="_blank" rel="noopener noreferrer">Código fuente Rust ↗</a>
+        </div>
       </div>
 
-      <h1 class="hero-title">Evaluación Técnica y Paridad de Inferencia de basic-pitch-rs</h1>
+      <!-- Monochrome Interactive Piano-Roll Plate -->
+      <div class="plate" aria-label="Simulación editorial de alineación temporal CQT">
+        <div class="plate-head">
+          <span>Fig. 01 · Alineación CQT</span>
+          <div class="legend">
+            <span class="leg-item"><span class="swatch py"></span>Python</span>
+            <span class="leg-item"><span class="swatch rust"></span>Rust</span>
+          </div>
+        </div>
+        <canvas id="pianoCanvas" class="piano-canvas" width="520" height="210"></canvas>
+        <div class="plate-foot">
+          <div class="seg-toggle" role="group" aria-label="Modo de alineación">
+            <button type="button" id="btnRaw" class="active">Offset real (+24 ms)</button>
+            <button type="button" id="btnAligned">Compensado (0 ms)</button>
+          </div>
+          <span class="plate-note" id="plateReadout">≈ 2.1 frames CQT · Δ 0.0–1.4 ms</span>
+        </div>
+      </div>
+    </section>
 
-      <p class="hero-abstract">
-        Portal de documentación experimental dedicado a validar la equivalencia matemática,
-        estabilidad temporal y rendimiento en CPU de la reimplementación en Rust de Basic Pitch
-        frente al modelo original de Spotify.
-      </p>
-
-      <div class="hero-actions">
-        <a class="btn-solid" href="#repositorios">Explorar repositorios ↓</a>
-        <a class="btn-outline" href="https://github.com/alejandrem/basic-pitch-rs" target="_blank" rel="noopener noreferrer">Código fuente Rust ↗</a>
-        <a class="btn-outline" href="https://github.com/alejandrem/basic-pitch-rs-benchmark" target="_blank" rel="noopener noreferrer">GitHub Benchmark ↗</a>
+    <!-- Editorial KPI Ledger -->
+    <div class="ledger" aria-label="Resumen de métricas principales">
+      <div class="ledger-cell">
+        <div class="ledger-k">Paridad F1 Onset media</div>
+        <div class="ledger-v">95.64<span> %</span></div>
+        <div class="ledger-d">Pico de <strong>98.39 %</strong> en <em>Clair de Lune</em>.</div>
+      </div>
+      <div class="ledger-cell">
+        <div class="ledger-k">Volumen (Rust / Python)</div>
+        <div class="ledger-v">9,405<span> / 9,422</span></div>
+        <div class="ledger-d">Diferencia neta de apenas <strong>17 notas</strong> (−0.18 %).</div>
+      </div>
+      <div class="ledger-cell">
+        <div class="ledger-k">Pico CLI tiempo real</div>
+        <div class="ledger-v">18.01<span> x</span></div>
+        <div class="ledger-d">RTF 0.0555 en <em>Clair de Lune</em> (4m 45s).</div>
+      </div>
+      <div class="ledger-cell">
+        <div class="ledger-k">Deriva acumulada</div>
+        <div class="ledger-v">≤ 1.4<span> ms</span></div>
+        <div class="ledger-d">Estabilidad sostenida hasta <strong>6m 12s</strong>.</div>
       </div>
     </div>
-  </section>
 
-  <!-- Main Documentation Layout with Sticky Index Sidebar -->
-  <div class="doc-shell" id="doc-body">
-    <aside class="sidebar" id="sidebar-nav" aria-label="Índice de navegación">
-      <div class="sidebar-label">ÍNDICE DE CONTENIDO</div>
-      <ul class="toc-list">
-        <li>
-          <a class="toc-link active" href="#resumen" data-target="resumen">
-            <span class="toc-num">01</span>
-            <span>Alcance del proyecto</span>
-          </a>
-        </li>
-        <li>
-          <a class="toc-link" href="#repositorios" data-target="repositorios">
-            <span class="toc-num">02</span>
-            <span>Repositorios</span>
-          </a>
-        </li>
-        <li>
-          <a class="toc-link" href="#estado" data-target="estado">
-            <span class="toc-num">03</span>
-            <span>Estado de publicación</span>
-          </a>
-        </li>
-        <li>
-          <a class="toc-link" href="#contacto" data-target="contacto">
-            <span class="toc-num">04</span>
-            <span>Contacto de servicio</span>
-          </a>
-        </li>
-      </ul>
-
-      <div class="sidebar-footer">
-        basic-pitch-rs-benchmark<br />
-        Documentación estática · v0.1
+    <!-- Section 01: Unified Interactive Studio Deck (88-key MIDI Player + Technical Dossier) -->
+    <section class="block" id="obras">
+      <div class="sec-head">
+        <div>
+          <div class="sec-kicker">01 · Estudio interactivo por obra</div>
+          <h2>Escucha, visualiza y audita cada canción</h2>
+        </div>
+        <p class="sec-desc">
+          Selecciona una canción para escucharla, descargar su MIDI y comparar los resultados.
+        </p>
       </div>
-    </aside>
 
-    <main class="doc-content">
-      <!-- Section 01 -->
-      <section class="doc-section" id="resumen">
-        <div class="section-kicker">01 · ARQUITECTURA Y PROPÓSITO</div>
-        <h2>Alcance de la documentación</h2>
-        <p class="section-desc">
-          Este sitio centraliza la metodología de pruebas, las métricas de paridad evento por evento
-          y los artefactos de auditoría generados durante el port de la red neuronal convolucional
-          de transcripción musical hacia Rust.
+      <div class="track-strip" id="trackTabs" role="tablist" aria-label="Seleccionar obra"></div>
+
+      <div class="mp-card" style="margin-bottom:22px">
+        <div class="mp-ver-grid" role="group" aria-label="Versión y descarga del archivo MIDI">
+          <div class="mp-ver-card mp-ver-btn active" data-ver="rust" role="button" tabindex="0">
+            <div class="mp-vc-top">
+              <span class="mp-vc-k">Rust nativo</span>
+              <span class="mp-vc-state">Activo</span>
+            </div>
+            <div class="mp-vc-title">Rust (.mid)</div>
+            <a class="mp-dl" id="dlRust" href="Benchmark/dataset_pruebas/clair%20de%20lune/clair%20de%20lune_rust.mid" download onclick="event.stopPropagation()">↓ Descargar .mid</a>
+          </div>
+
+          <div class="mp-ver-card mp-ver-btn" data-ver="py" role="button" tabindex="0">
+            <div class="mp-vc-top">
+              <span class="mp-vc-k">Spotify Python</span>
+              <span class="mp-vc-state">Escuchar</span>
+            </div>
+            <div class="mp-vc-title">Python (.mid)</div>
+            <a class="mp-dl" id="dlPy" href="Benchmark/dataset_pruebas/clair%20de%20lune/clair%20de%20lune_python.mid" download onclick="event.stopPropagation()">↓ Descargar .mid</a>
+          </div>
+
+          <div class="mp-ver-card mp-ver-btn" data-ver="orig" role="button" tabindex="0">
+            <div class="mp-vc-top">
+              <span class="mp-vc-k">Partitura</span>
+              <span class="mp-vc-state">Escuchar</span>
+            </div>
+            <div class="mp-vc-title">Original (.mid)</div>
+            <a class="mp-dl" id="dlOrig" href="Benchmark/dataset_pruebas/clair%20de%20lune/clair%20de%20lune%20original.mid" download onclick="event.stopPropagation()">↓ Descargar .mid</a>
+          </div>
+        </div>
+
+        <canvas id="mpCanvas" class="mp-canvas" width="1040" height="560"></canvas>
+
+        <div class="mp-controls">
+          <button type="button" class="mp-play" id="mpPlayBtn">▶ Reproducir</button>
+          <button type="button" class="mp-btn" id="mpRestartBtn" title="Reiniciar desde el principio">↺</button>
+          <input type="range" id="mpSeek" class="mp-seek" min="0" max="100" step="0.1" value="0" aria-label="Posición de reproducción" />
+          <span class="mp-time" id="mpTime">0:00 / 0:00</span>
+          <div class="mp-vol-wrap">
+            <span>Vol</span>
+            <input type="range" id="mpVolume" class="mp-vol" min="0" max="1" step="0.02" value="0.7" aria-label="Volumen" />
+          </div>
+        </div>
+
+        <div class="mp-foot">
+          <span id="mpStatus">Listo</span>
+          <span id="mpMetaInfo">—</span>
+        </div>
+      </div>
+
+      <div class="dossier" id="inspectorPanel" role="tabpanel"></div>
+    </section>
+
+    <!-- Section 02: Interactive SVG Charts -->
+    <section class="block" id="graficas">
+      <div class="sec-head">
+        <div>
+          <div class="sec-kicker">02 · Comparativa cuantitativa</div>
+          <h2>Rust frente a Python en cuatro vistas</h2>
+        </div>
+        <p class="sec-desc">
+          Compara de un vistazo qué tan parecidas quedan las notas, cuántas detecta frente al MIDI original, qué tan rápido procesa cada canción y si mantiene el ritmo de principio a fin.
+        </p>
+      </div>
+
+      <div class="chart-panel">
+        <div class="chart-top">
+          <div class="chart-tabs" role="tablist" aria-label="Cambiar gráfica">
+            <button type="button" class="chart-tab active" data-chart="f1">F1 Paridad (%)</button>
+            <button type="button" class="chart-tab" data-chart="notes">Notas vs. Original</button>
+            <button type="button" class="chart-tab" data-chart="speed">Velocidad (x tiempo real)</button>
+            <button type="button" class="chart-tab" data-chart="drift">Deriva temporal (ms)</button>
+          </div>
+          <div class="legend" id="chartLegend"></div>
+        </div>
+        <div class="chart-stage" id="chartStage"></div>
+        <div class="chart-foot">
+          <span id="chartCaptionLeft">Tolerancia onset: ±50 ms · Onset + Offset: max(0.2 · d_ref, 50 ms)</span>
+          <span>Fuente: Benchmark/dataset_pruebas/*/BENCHMARK_*.md</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 03: Audit Notes -->
+    <section class="block" id="auditoria">
+      <div class="sec-head">
+        <div>
+          <div class="sec-kicker">03 · Lectura crítica</div>
+          <h2>Hallazgos principales de la auditoría</h2>
+        </div>
+      </div>
+
+      <div class="notes-grid">
+        <article class="note-item">
+          <div class="note-num">I · Estabilidad temporal</div>
+          <h3>Desfase fijo de ~2 frames, sin deriva</h3>
+          <p>
+            En las cinco grabaciones Rust mantiene un offset constante entre <strong>+22.5 ms y +25.4 ms</strong>
+            (~2.1 frames CQT con <code>hop=256</code>). La deriva acumulada entre el primer y tercer tercio oscila
+            solo entre <strong>0.0 ms y 1.4 ms</strong>, confirmando la precisión del solapamiento de ventanas.
+          </p>
+        </article>
+        <article class="note-item">
+          <div class="note-num">II · Metodología de tiempos</div>
+          <h3>Inferencia interna frente a CLI en frío</h3>
+          <p>
+            <em>Winter</em> y <em>Summer</em> midieron inferencia interna (Python ~30–33x, Rust ~16.4x), mientras
+            que <em>River Flows in You</em>, <em>Clair de Lune</em> y <em>Moonlight</em> midieron ejecución completa
+            desde consola. En <em>River</em> ambos quedan prácticamente empatados (<strong>18.78 s vs. 20.41 s</strong>).
+          </p>
+        </article>
+        <article class="note-item">
+          <div class="note-num">III · Tolerancia al bitrate</div>
+          <h3>Fidelidad intacta a 128 kbps</h3>
+          <p>
+            <em>Moonlight Sonata 1st</em> es la obra más extensa (6m 12s) y la única codificada a <strong>128 kbps</strong>:
+            aun así alcanza <strong>97.47 % F1 onset</strong>, <strong>95.21 % F1 on+off</strong> y una diferencia de
+            apenas <strong>1 nota</strong> (1,993 vs. 1,992).
+          </p>
+        </article>
+        <article class="note-item">
+          <div class="note-num">IV · Taxonomía de diferencias</div>
+          <h3>Casi ausencia de notas espurias</h3>
+          <p>
+            Sobre <strong>9,405 notas</strong> detectadas por Rust en todo el dataset, únicamente <strong>1 evento</strong>
+            (en <em>Moonlight Sonata</em>, 0.01 %) fue clasificado como <code>sin_relacion</code>. El resto responde a
+            reataques en notas sostenidas, parciales armónicos o desplazamientos mínimos de 2–4 frames.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Section 04: Original PNG Gallery -->
+    <section class="block" id="artefactos">
+      <div class="sec-head">
+        <div>
+          <div class="sec-kicker">04 · Láminas exportadas</div>
+          <h2>Gráficas originales del repositorio</h2>
+        </div>
+        <p class="sec-desc">
+          Cambia de pestaña para ver cada gráfica exportada del repositorio. Haz clic en la imagen si quieres abrirla más grande.
+        </p>
+      </div>
+
+      <div class="chart-panel">
+        <div class="chart-top">
+          <div class="chart-tabs" role="tablist" aria-label="Cambiar gráfica original">
+            <button type="button" class="chart-tab artifact-tab active" data-artifact="0">01 · Paridad F1</button>
+            <button type="button" class="chart-tab artifact-tab" data-artifact="1">02 · Notas detectadas</button>
+            <button type="button" class="chart-tab artifact-tab" data-artifact="2">03 · Tiempo y velocidad</button>
+            <button type="button" class="chart-tab artifact-tab" data-artifact="3">04 · Estabilidad temporal</button>
+          </div>
+          <span class="legend" style="font-family:var(--mono);font-size:10.5px;color:var(--muted)" id="artifactCounter">1 / 4 · PNG</span>
+        </div>
+        <div class="artifact-stage shot" id="artifactShot" data-src="Benchmark/graficas/01_paridad_f1_py_vs_rs.png" data-alt="Fidelidad Musical Python vs Rust">
+          <img id="artifactImg" src="Benchmark/graficas/01_paridad_f1_py_vs_rs.png" alt="Fidelidad Musical Python vs Rust" loading="lazy" />
+        </div>
+        <div class="chart-foot">
+          <span id="artifactCaptionLeft">Fidelidad musical (F1 onset y on+off) entre Python y Rust en las 5 obras.</span>
+          <span id="artifactCaptionRight">Haz clic en la imagen para ampliar ↗</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 05: Ecosystem & Author -->
+    <section class="block no-border" id="repositorios">
+      <div class="sec-head">
+        <div>
+          <div class="sec-kicker">05 · Ecosistema y autoría</div>
+          <h2>Próximos pasos y repositorios</h2>
+        </div>
+      </div>
+
+      <div class="roadmap-card">
+        <div class="roadmap-k">Hoja de ruta · basic-pitch-rs</div>
+        <h3 class="roadmap-title">Exprimir hasta el último jugo de la red neuronal original</h3>
+        <p class="roadmap-lead">
+          Gracias a estos benchmarks pudimos ver con claridad dónde es que más falla la red neuronal al traducir audio a notas.
+          En las próximas versiones de <strong>basic-pitch-rs</strong> seguiremos trabajando para mejorar la precisión —enfocándonos
+          <strong>únicamente en piano (por ahora)</strong>— sin hacer <em>fine-tuning</em> ni aumentar parámetros: nuestro propósito
+          es sacar el máximo rendimiento posible del modelo original.
         </p>
 
-        <div class="spec-grid">
-          <div class="spec-card">
-            <div class="spec-card-tag">MOTOR NEURONAL</div>
-            <div class="spec-card-title">Inferencia nativa sin Python</div>
-            <div class="spec-card-text">
-              Ejecución autónoma en Rust sobre tensores locales, eliminando dependencias de entorno
-              virtual o tiempos de inicialización de intérpretes.
-            </div>
+        <div class="roadmap-list">
+          <div class="roadmap-item">
+            <strong>Post-procesamiento más fino</strong>
+            <span>Ajustar umbrales y detección de reataques en notas sostenidas, el punto donde más eventos se fragmentan.</span>
           </div>
-
-          <div class="spec-card">
-            <div class="spec-card-tag">AUDITORÍA MIDI</div>
-            <div class="spec-card-title">Verificación nota a nota</div>
-            <div class="spec-card-text">
-              Comparación directa de tiempos de ataque (onset), duración (offset), altura tonal y
-              estabilidad temporal frente a la salida oficial de Spotify.
-            </div>
+          <div class="roadmap-item">
+            <strong>Pasajes rápidos y pedal</strong>
+            <span>Reducir confusiones con notas cercanas del mismo tono y armónicos en obras densas o con pedal intenso.</span>
           </div>
-
-          <div class="spec-card">
-            <div class="spec-card-tag">APLICACIÓN</div>
-            <div class="spec-card-title">Integración en alesito.mix</div>
-            <div class="spec-card-text">
-              Base de validación para garantizar que la transcripción de escritorio conserve
-              fidelidad de estudio en piezas de piano solo de alta complejidad.
-            </div>
+          <div class="roadmap-item">
+            <strong>Alineación y velocidad en CPU</strong>
+            <span>Corregir el pequeño desplazamiento constante de ~23 ms y seguir optimizando el tiempo de inferencia nativa.</span>
           </div>
         </div>
-      </section>
 
-      <!-- Section 02 -->
-      <section class="doc-section" id="repositorios">
-        <div class="section-kicker">02 · CÓDIGO FUENTE Y EVIDENCIA</div>
-        <h2>Repositorios del proyecto</h2>
-        <p class="section-desc">
-          El ecosistema está dividido en tres repositorios independientes para separar el motor
-          de inferencia, la aplicación de usuario final y el conjunto de pruebas de benchmark.
-        </p>
-
-        <div class="repo-stack">
-          <a class="repo-row" href="https://github.com/alejandrem/basic-pitch-rs" target="_blank" rel="noopener noreferrer">
-            <div class="repo-id">
-              <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-                <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/>
-              </svg>
-              <span>basic-pitch-rs</span>
-            </div>
-            <div class="repo-summary">
-              Implementación nativa en Rust de la red neuronal de Basic Pitch para transcripción de audio a MIDI.
-            </div>
-            <span class="repo-badge">Rust · Core ↗</span>
-          </a>
-
-          <a class="repo-row" href="https://github.com/alejandrem/basic-pitch-rs-benchmark" target="_blank" rel="noopener noreferrer">
-            <div class="repo-id">
-              <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-                <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/>
-              </svg>
-              <span>basic-pitch-rs-benchmark</span>
-            </div>
-            <div class="repo-summary">
-              Repositorio actual con reportes técnicos por obra, gráficas comparativas y este portal web.
-            </div>
-            <span class="repo-badge">Docs · Web ↗</span>
-          </a>
-
-          <a class="repo-row" href="https://github.com/alejandrem/alesito.mix" target="_blank" rel="noopener noreferrer">
-            <div class="repo-id">
-              <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-                <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/>
-              </svg>
-              <span>alesito.mix</span>
-            </div>
-            <div class="repo-summary">
-              Software de escritorio impulsado por basic-pitch para convertir pistas de audio a partitura MIDI.
-            </div>
-            <span class="repo-badge">App · UI ↗</span>
+        <div class="roadmap-foot">
+          <span class="roadmap-note">¿Quieres seguir de cerca las próximas mejoras y versiones?</span>
+          <a class="btn-gh" href="https://github.com/alejandrem/basic-pitch-rs" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.09 3.29 9.4 7.86 10.92.58.1.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.87-1.54-3.87-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.04 0 0 .97-.31 3.18 1.18a11.06 11.06 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.58.23 2.75.11 3.04.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.13 0 1.54-.01 2.78-.01 3.16 0 .31.21.67.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/>
+            </svg>
+            Ver mejoras en GitHub ↗
           </a>
         </div>
-      </section>
+      </div>
 
-      <!-- Section 03 -->
-      <section class="doc-section" id="estado">
-        <div class="section-kicker">03 · HOJA DE RUTA DE LA DOCUMENTACIÓN</div>
-        <h2>Estado de integración</h2>
-        <p class="section-desc">
-          Estructura base preparada para despliegue estático en AWS Amplify. Las secciones de resultados
-          cuantitativos se incorporarán en las siguientes iteraciones.
-        </p>
+      <div class="repo-grid">
+        <a class="repo-card" href="https://github.com/alejandrem/basic-pitch-rs" target="_blank" rel="noopener noreferrer">
+          <div class="repo-top"><strong>basic-pitch-rs</strong><span>Rust · Core ↗</span></div>
+          <p>Implementación nativa en Rust de la red neuronal Basic Pitch para transcripción de audio a MIDI.</p>
+        </a>
+        <a class="repo-card" href="https://github.com/alejandrem/basic-pitch-rs-benchmark" target="_blank" rel="noopener noreferrer">
+          <div class="repo-top"><strong>basic-pitch-rs-benchmark</strong><span>Docs · Web ↗</span></div>
+          <p>Dataset de pruebas, 5 reportes técnicos verificables, gráficas comparativas y este portal editorial.</p>
+        </a>
+        <a class="repo-card" href="https://github.com/alejandrem/alesito.mix" target="_blank" rel="noopener noreferrer">
+          <div class="repo-top"><strong>alesito.mix</strong><span>App · UI ↗</span></div>
+          <p>Software de escritorio impulsado por basic-pitch para convertir pistas de audio a partitura MIDI.</p>
+        </a>
+      </div>
 
-        <div class="status-panel">
-          <div class="status-row">
-            <div>
-              <div class="status-title">Estructura editorial e índice de navegación</div>
-              <div class="status-sub">Encabezado técnico, navegación lateral anclada al desplazamiento y enlaces oficiales.</div>
-            </div>
-            <span class="status-pill">Completado</span>
-          </div>
-
-          <div class="status-row">
-            <div>
-              <div class="status-title">Gráficas comparativas y tabla de métricas (5 obras)</div>
-              <div class="status-sub">Integración visual de F1-score, conteo de eventos, factor tiempo real y deriva temporal.</div>
-            </div>
-            <span class="status-pill">Siguiente paso</span>
-          </div>
-
-          <div class="status-row">
-            <div>
-              <div class="status-title">Desglose técnico por partitura</div>
-              <div class="status-sub">Vistas detalladas para Winter, Summer, River Flows in You, Clair de Lune y Moonlight Sonata.</div>
-            </div>
-            <span class="status-pill">Planificado</span>
-          </div>
+      <div class="author-bar">
+        <div>
+          <div class="author-k">Autoría y mantenimiento</div>
+          <div class="author-name">Alejandro Eliosa Morales</div>
+          <div class="author-sub">Desarrollo del port en Rust, arquitectura de benchmarking y documentación técnica.</div>
         </div>
-      </section>
+        <a class="btn-solid" href="https://github.com/alejandrem" target="_blank" rel="noopener noreferrer">Perfil GitHub (@alejandrem) ↗</a>
+      </div>
+    </section>
+  </main>
 
-      <!-- Section 04 -->
-      <section class="doc-section" id="contacto">
-        <div class="section-kicker">04 · RESPONSABLE DEL PROYECTO</div>
-        <h2>Contacto de servicio</h2>
+  <footer>
+    <div class="container foot-inner">
+      <span>basic-pitch-rs-benchmark · index.html</span>
+      <span>5 obras · 1,224.16 s · 9,422 notas Python / 9,405 notas Rust</span>
+    </div>
+  </footer>
 
-        <div class="contact-card">
-          <div>
-            <div class="contact-role">AUTORÍA Y MANTENIMIENTO</div>
-            <div class="contact-author">Alejandro Eliosa Morales</div>
-            <div class="contact-note">
-              Desarrollo del port en Rust, arquitectura de benchmarking y documentación técnica.
-            </div>
-          </div>
-
-          <div class="contact-actions">
-            <a class="btn-solid" href="https://github.com/alejandrem" target="_blank" rel="noopener noreferrer">Perfil GitHub (@alejandrem) ↗</a>
-          </div>
-        </div>
-      </section>
-    </main>
+  <!-- Lightbox -->
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <button type="button" class="lb-close" id="lbClose">Cerrar [Esc]</button>
+    <img id="lbImg" src="" alt="" />
   </div>
 
   <script>
-    // Theme switcher
+    // Verified dataset from Benchmark/dataset_pruebas/*/BENCHMARK_*.md
+    const TRACKS = [
+      {
+        id: "winter",
+        title: "Winter",
+        composer: "Vivaldi",
+        style: "Barroco rápido",
+        durationLabel: "3m 33s",
+        audioSpec: "44.1 kHz · 320 kbps",
+        mode: "Inferencia interna",
+        modeType: "int",
+        pyTime: 6.43, pyX: 33.14,
+        rsTime: 13.00, rsX: 16.39,
+        origNotes: 3092, pyNotes: 2456, rsNotes: 2429,
+        pyPB: 102, rsPB: 192,
+        onset: { tp: 2319, fp: 110, fn: 137, p: 95.47, r: 94.42, f1: 94.94 },
+        onOff: { tp: 2193, fp: 236, fn: 263, p: 90.28, r: 89.29, f1: 89.79 },
+        drift: { t1: 25.4, t3: 25.4, delta: 0.0 },
+        report: "Benchmark/dataset_pruebas/winter%20vivaldi/BENCHMARK_WINTER.md",
+        youtube: "https://youtu.be/6El8B8hJ4Sg",
+        ytId: "6El8B8hJ4Sg",
+        midis: {
+          rust: "Benchmark/dataset_pruebas/winter%20vivaldi/winter_rust.mid",
+          py: "Benchmark/dataset_pruebas/winter%20vivaldi/winter_python.mid",
+          orig: "Benchmark/dataset_pruebas/winter%20vivaldi/winter_original.mid"
+        },
+        tax: [
+          { key: "reataque_en_nota", val: 51, shade: 0.96 },
+          { key: "mismo_pitch_cerca", val: 33, shade: 0.72 },
+          { key: "armonico_superior", val: 11, shade: 0.54 },
+          { key: "tras_el_final", val: 9, shade: 0.40 },
+          { key: "otra_nota_sonando", val: 4, shade: 0.28 },
+          { key: "octava_abajo", val: 1, shade: 0.20 },
+          { key: "semitono_vecino", val: 1, shade: 0.14 },
+          { key: "sin_relacion", val: 0, shade: 0.08 }
+        ]
+      },
+      {
+        id: "summer",
+        title: "Summer",
+        composer: "Vivaldi",
+        style: "Barroco virtuoso",
+        durationLabel: "2m 53s",
+        audioSpec: "44.1 kHz · 320 kbps",
+        mode: "Inferencia interna",
+        modeType: "int",
+        pyTime: 5.74, pyX: 30.15,
+        rsTime: 10.51, rsX: 16.46,
+        origNotes: 2635, pyNotes: 1635, rsNotes: 1634,
+        pyPB: 159, rsPB: 133,
+        onset: { tp: 1504, fp: 130, fn: 131, p: 92.04, r: 91.99, f1: 92.02 },
+        onOff: { tp: 1414, fp: 220, fn: 221, p: 86.54, r: 86.48, f1: 86.51 },
+        drift: { t1: 22.8, t3: 24.2, delta: 1.4 },
+        report: "Benchmark/dataset_pruebas/summer%20vivaldi/BENCHMARK_SUMMER.md",
+        youtube: "https://youtu.be/H_3JiTfmuzg",
+        ytId: "H_3JiTfmuzg",
+        midis: {
+          rust: "Benchmark/dataset_pruebas/summer%20vivaldi/summer_rust.mid",
+          py: "Benchmark/dataset_pruebas/summer%20vivaldi/summer_python.mid",
+          orig: "Benchmark/dataset_pruebas/summer%20vivaldi/summer_original.mid"
+        },
+        tax: [
+          { key: "reataque_en_nota", val: 47, shade: 0.96 },
+          { key: "mismo_pitch_cerca", val: 44, shade: 0.72 },
+          { key: "armonico_superior", val: 16, shade: 0.54 },
+          { key: "tras_el_final", val: 9, shade: 0.40 },
+          { key: "otra_nota_sonando", val: 8, shade: 0.28 },
+          { key: "semitono_vecino", val: 5, shade: 0.20 },
+          { key: "octava_abajo", val: 1, shade: 0.14 },
+          { key: "sin_relacion", val: 0, shade: 0.08 }
+        ]
+      },
+      {
+        id: "river",
+        title: "River Flows in You",
+        composer: "Yiruma",
+        style: "Piano moderno / pop",
+        durationLabel: "3m 00s",
+        audioSpec: "44.1 kHz · 320 kbps",
+        mode: "CLI en frío",
+        modeType: "cli",
+        pyTime: 18.78, pyX: 9.59,
+        rsTime: 20.41, rsX: 8.81,
+        origNotes: 841, pyNotes: 1260, rsNotes: 1263,
+        pyPB: 47, rsPB: 47,
+        onset: { tp: 1203, fp: 60, fn: 57, p: 95.25, r: 95.48, f1: 95.36 },
+        onOff: { tp: 1138, fp: 125, fn: 122, p: 90.10, r: 90.32, f1: 90.21 },
+        drift: { t1: 24.0, t3: 24.0, delta: 0.0 },
+        report: "Benchmark/dataset_pruebas/river%20flows%20in%20you/BENCHMARK_RIVER_FLOW.md",
+        youtube: "https://youtu.be/NPBCbTZWnq0",
+        ytId: "NPBCbTZWnq0",
+        midis: {
+          rust: "Benchmark/dataset_pruebas/river%20flows%20in%20you/river-flows-in-you_rust.mid",
+          py: "Benchmark/dataset_pruebas/river%20flows%20in%20you/river-flows-in-you_python.mid",
+          orig: "Benchmark/dataset_pruebas/river%20flows%20in%20you/river%20flows%20in%20you%20original-Piano.mid"
+        },
+        tax: [
+          { key: "reataque_en_nota", val: 28, shade: 0.96 },
+          { key: "mismo_pitch_cerca", val: 12, shade: 0.72 },
+          { key: "armonico_superior", val: 8, shade: 0.54 },
+          { key: "tras_el_final", val: 6, shade: 0.40 },
+          { key: "octava_abajo", val: 3, shade: 0.28 },
+          { key: "semitono_vecino", val: 2, shade: 0.20 },
+          { key: "otra_nota_sonando", val: 1, shade: 0.14 },
+          { key: "sin_relacion", val: 0, shade: 0.08 }
+        ]
+      },
+      {
+        id: "clair",
+        title: "Clair de Lune",
+        composer: "Debussy",
+        style: "Pedal intenso y pianissimo",
+        durationLabel: "4m 45s",
+        audioSpec: "48 kHz · 320 kbps",
+        mode: "CLI en frío",
+        modeType: "cli",
+        pyTime: 12.76, pyX: 22.34,
+        rsTime: 15.83, rsX: 18.01,
+        origNotes: 1558, pyNotes: 2079, rsNotes: 2086,
+        pyPB: 291, rsPB: 291,
+        onset: { tp: 2049, fp: 37, fn: 30, p: 98.23, r: 98.56, f1: 98.39 },
+        onOff: { tp: 2016, fp: 70, fn: 63, p: 96.64, r: 96.97, f1: 96.81 },
+        drift: { t1: 23.2, t3: 22.5, delta: -0.7 },
+        report: "Benchmark/dataset_pruebas/clair%20de%20lune/BENCHMARK_CLAIR_DE_LUNE.md",
+        youtube: "https://youtu.be/WNcsUNKlAKw",
+        ytId: "WNcsUNKlAKw",
+        midis: {
+          rust: "Benchmark/dataset_pruebas/clair%20de%20lune/clair%20de%20lune_rust.mid",
+          py: "Benchmark/dataset_pruebas/clair%20de%20lune/clair%20de%20lune_python.mid",
+          orig: "Benchmark/dataset_pruebas/clair%20de%20lune/clair%20de%20lune%20original.mid"
+        },
+        tax: [
+          { key: "reataque_en_nota", val: 16, shade: 0.96 },
+          { key: "tras_el_final", val: 8, shade: 0.72 },
+          { key: "mismo_pitch_cerca", val: 7, shade: 0.54 },
+          { key: "armonico_superior", val: 4, shade: 0.40 },
+          { key: "octava_abajo", val: 1, shade: 0.28 },
+          { key: "otra_nota_sonando", val: 1, shade: 0.20 },
+          { key: "semitono_vecino", val: 0, shade: 0.14 },
+          { key: "sin_relacion", val: 0, shade: 0.08 }
+        ]
+      },
+      {
+        id: "moonlight",
+        title: "Moonlight Sonata 1st",
+        composer: "Beethoven",
+        style: "Bajos graves + tresillos",
+        durationLabel: "6m 12s",
+        audioSpec: "48 kHz · 128 kbps",
+        mode: "CLI en frío",
+        modeType: "cli",
+        pyTime: 11.07, pyX: 33.70,
+        rsTime: 26.65, rsX: 13.99,
+        origNotes: 1147, pyNotes: 1992, rsNotes: 1993,
+        pyPB: 61, rsPB: 81,
+        onset: { tp: 1942, fp: 51, fn: 50, p: 97.44, r: 97.49, f1: 97.47 },
+        onOff: { tp: 1897, fp: 96, fn: 95, p: 95.18, r: 95.23, f1: 95.21 },
+        drift: { t1: 22.8, t3: 23.2, delta: 0.4 },
+        report: "Benchmark/dataset_pruebas/moonlight%201st/BENCHMARK_MOONLIGHT_1ST.md",
+        youtube: "https://youtu.be/S4L9uS0XHeQ",
+        ytId: "S4L9uS0XHeQ",
+        midis: {
+          rust: "Benchmark/dataset_pruebas/moonlight%201st/moonlight_rust.mid",
+          py: "Benchmark/dataset_pruebas/moonlight%201st/moonlight_python.mid",
+          orig: "Benchmark/dataset_pruebas/moonlight%201st/moonlight%20original.mid"
+        },
+        tax: [
+          { key: "reataque_en_nota", val: 25, shade: 0.96 },
+          { key: "armonico_superior", val: 9, shade: 0.72 },
+          { key: "mismo_pitch_cerca", val: 6, shade: 0.54 },
+          { key: "tras_el_final", val: 5, shade: 0.40 },
+          { key: "otra_nota_sonando", val: 3, shade: 0.28 },
+          { key: "octava_abajo", val: 2, shade: 0.20 },
+          { key: "sin_relacion", val: 1, shade: 0.14 },
+          { key: "semitono_vecino", val: 0, shade: 0.08 }
+        ]
+      }
+    ];
+
+    const fmtNum = (n) => n.toLocaleString("en-US");
+    const fmtSign = (n) => (n > 0 ? `+${n.toFixed(1)}` : n === 0 ? "0.0" : `−${Math.abs(n).toFixed(1)}`);
+
+    function getThemeColors() {
+      const s = getComputedStyle(document.documentElement);
+      return {
+        ink: s.getPropertyValue("--ink").trim(),
+        body: s.getPropertyValue("--ink-body").trim(),
+        muted: s.getPropertyValue("--muted").trim(),
+        border: s.getPropertyValue("--border").trim(),
+        rust: s.getPropertyValue("--series-rust").trim(),
+        py: s.getPropertyValue("--series-py").trim(),
+        grid: s.getPropertyValue("--grid-line").trim(),
+        bg: s.getPropertyValue("--bg-page").trim()
+      };
+    }
+
+    function shadeColor(alpha) {
+      const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+      return isDark ? `rgba(244, 244, 240, ${alpha})` : `rgba(17, 17, 16, ${alpha})`;
+    }
+
+    // --- Theme Switcher ---
     const root = document.documentElement;
     const btnLight = document.getElementById("btn-light");
     const btnDark = document.getElementById("btn-dark");
+    let currentChart = "f1";
 
     function applyTheme(mode) {
       root.setAttribute("data-theme", mode);
       btnLight.classList.toggle("active", mode === "light");
       btnDark.classList.toggle("active", mode === "dark");
+      try { localStorage.setItem("bp_theme", mode); } catch (_) {}
+      renderInspector();
+      renderChart(currentChart);
     }
+
+    (function restoreSavedTheme() {
+      let saved = null;
+      try { saved = localStorage.getItem("bp_theme"); } catch (_) {}
+      if (saved === "dark" || saved === "light") {
+        root.setAttribute("data-theme", saved);
+        btnLight.classList.toggle("active", saved === "light");
+        btnDark.classList.toggle("active", saved === "dark");
+      }
+    })();
 
     btnLight.addEventListener("click", () => applyTheme("light"));
     btnDark.addEventListener("click", () => applyTheme("dark"));
 
-    // Reveal sidebar smoothly once scrolled past the hero title
-    const heroHeader = document.getElementById("top");
-    const sidebarNav = document.getElementById("sidebar-nav");
-    const tocLinks = Array.from(document.querySelectorAll(".toc-link"));
-    const sections = tocLinks
-      .map((link) => document.getElementById(link.getAttribute("data-target")))
-      .filter(Boolean);
+    // --- Piano-Roll Canvas (Monochrome Editorial) ---
+    const canvas = document.getElementById("pianoCanvas");
+    const ctx = canvas.getContext("2d");
+    const notes = [
+      { x: 0.04, w: 0.09, y: 0.72 }, { x: 0.14, w: 0.06, y: 0.56 }, { x: 0.21, w: 0.11, y: 0.42 },
+      { x: 0.25, w: 0.08, y: 0.64 }, { x: 0.34, w: 0.07, y: 0.30 }, { x: 0.42, w: 0.13, y: 0.48 },
+      { x: 0.46, w: 0.09, y: 0.76 }, { x: 0.57, w: 0.06, y: 0.26 }, { x: 0.64, w: 0.10, y: 0.38 },
+      { x: 0.69, w: 0.12, y: 0.60 }, { x: 0.76, w: 0.08, y: 0.20 }, { x: 0.85, w: 0.10, y: 0.46 }
+    ];
+    let targetOffset = 10;
+    let currentOffset = 10;
+    let phase = 0;
 
-    function updateNavigationState() {
-      const heroBottom = heroHeader.getBoundingClientRect().bottom;
-      if (heroBottom <= 160) {
-        sidebarNav.classList.add("is-visible");
-      } else {
-        sidebarNav.classList.remove("is-visible");
+    function drawPianoRoll() {
+      const W = canvas.width;
+      const H = canvas.height;
+      const c = getThemeColors();
+      const isDark = root.getAttribute("data-theme") === "dark";
+      ctx.clearRect(0, 0, W, H);
+
+      // Subtle architectural grid
+      ctx.strokeStyle = c.grid;
+      ctx.lineWidth = 1;
+      for (let i = 1; i < 7; i++) {
+        const y = (H / 7) * i;
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+      }
+      for (let i = 1; i < 12; i++) {
+        const x = (W / 12) * i;
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
       }
 
-      let currentId = sections[0] ? sections[0].id : "";
-      const triggerY = 180;
-      for (const sec of sections) {
-        if (sec.getBoundingClientRect().top <= triggerY) {
-          currentId = sec.id;
-        }
-      }
+      currentOffset += (targetOffset - currentOffset) * 0.12;
+      phase = (phase + 0.0024) % 1;
+      const playX = phase * W;
 
-      tocLinks.forEach((link) => {
-        link.classList.toggle("active", link.getAttribute("data-target") === currentId);
+      notes.forEach((n) => {
+        const x = n.x * W;
+        const w = n.w * W;
+        const y = n.y * H;
+        const active = playX >= x && playX <= x + w + 12;
+
+        // Python bar (muted neutral)
+        ctx.fillStyle = isDark
+          ? (active ? "rgba(180,180,174,0.85)" : "rgba(132,132,126,0.45)")
+          : (active ? "rgba(110,110,105,0.75)" : "rgba(143,143,136,0.42)");
+        ctx.beginPath();
+        ctx.roundRect(x, y - 5, w, 6.5, 2);
+        ctx.fill();
+
+        // Rust bar (solid editorial ink)
+        ctx.fillStyle = isDark
+          ? (active ? "#f4f4f0" : "rgba(244,244,240,0.72)")
+          : (active ? "#111110" : "rgba(17,17,16,0.78)");
+        ctx.beginPath();
+        ctx.roundRect(x + currentOffset, y + 3, w, 6.5, 2);
+        ctx.fill();
+      });
+
+      // Delicate vertical playhead
+      ctx.strokeStyle = isDark ? "rgba(244,244,240,0.48)" : "rgba(17,17,16,0.38)";
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(playX, 0); ctx.lineTo(playX, H); ctx.stroke();
+
+      requestAnimationFrame(drawPianoRoll);
+    }
+    drawPianoRoll();
+
+    const btnRaw = document.getElementById("btnRaw");
+    const btnAligned = document.getElementById("btnAligned");
+    const plateReadout = document.getElementById("plateReadout");
+    btnRaw.addEventListener("click", () => {
+      targetOffset = 10;
+      btnRaw.classList.add("active");
+      btnAligned.classList.remove("active");
+      plateReadout.textContent = "≈ 2.1 frames CQT · Δ 0.0–1.4 ms";
+    });
+    btnAligned.addEventListener("click", () => {
+      targetOffset = 0;
+      btnAligned.classList.add("active");
+      btnRaw.classList.remove("active");
+      plateReadout.textContent = "Alineación teórica sin el offset fijo de ~24 ms";
+    });
+
+    // --- Interactive Track Inspector ---
+    let activeTrackId = "clair";
+    const tabsEl = document.getElementById("trackTabs");
+    const panelEl = document.getElementById("inspectorPanel");
+
+    function renderTabs() {
+      tabsEl.innerHTML = TRACKS.map((t) => `
+        <button type="button" class="track-tab ${t.id === activeTrackId ? "active" : ""}" data-id="${t.id}" role="tab" aria-selected="${t.id === activeTrackId}">
+          <div class="track-tab-top">
+            <span>${t.durationLabel}</span>
+            <span>${t.onset.f1.toFixed(2)}%</span>
+          </div>
+          <div class="track-tab-title">${t.title}</div>
+          <div class="track-tab-composer">${t.composer}</div>
+        </button>
+      `).join("");
+
+      tabsEl.querySelectorAll(".track-tab").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeTrackId = btn.dataset.id;
+          renderTabs();
+          renderInspector();
+          if (window.syncMidiTrack) window.syncMidiTrack(activeTrackId);
+        });
       });
     }
 
-    window.addEventListener("scroll", updateNavigationState, { passive: true });
-    window.addEventListener("resize", updateNavigationState);
-    updateNavigationState();
+    function renderInspector() {
+      const t = TRACKS.find((x) => x.id === activeTrackId);
+      const maxTime = Math.max(t.pyTime, t.rsTime, 1);
+      const maxNotes = Math.max(t.pyNotes, t.rsNotes, 1);
+      const diff = t.rsNotes - t.pyNotes;
+      const diffStr = diff === 0 ? "0" : diff > 0 ? `+${diff}` : `−${Math.abs(diff)}`;
+      const totalFP = t.onset.fp;
+      const c = getThemeColors();
+
+      // Mini SVG: Notas vs. MIDI Original
+      const rawMaxOrig = Math.max(t.origNotes, t.pyNotes, t.rsNotes, 1);
+      const miniMax = Math.ceil((rawMaxOrig * 1.18) / 250) * 250;
+      const mw = 520, mh = 185, mpL = 52, mpR = 18, mpT = 26, mpB = 34;
+      const mPlotW = mw - mpL - mpR;
+      const mPlotH = mh - mpT - mpB;
+      const myPos = (v) => mpT + mPlotH - (v / miniMax) * mPlotH;
+      const bars = [
+        { label: "Original (.mid)", val: t.origNotes, fill: c.bg, stroke: c.muted, sw: 1.8, weight: "600", txtColor: c.muted },
+        { label: "Python v0.4.0", val: t.pyNotes, fill: c.py, stroke: "none", sw: 0, weight: "600", txtColor: c.body },
+        { label: "Rust v0.2.0", val: t.rsNotes, fill: c.rust, stroke: "none", sw: 0, weight: "700", txtColor: c.ink }
+      ];
+      const mStep = mPlotW / bars.length;
+      const mBw = 74;
+      let miniSvg = `<svg class="mini-chart-svg" viewBox="0 0 ${mw} ${mh}" role="img" aria-label="Comparativa de notas frente al MIDI original para ${t.title}">`;
+      [0, miniMax / 2, miniMax].forEach((tick) => {
+        const y = myPos(tick);
+        miniSvg += `<line x1="${mpL}" y1="${y}" x2="${mw - mpR}" y2="${y}" stroke="${c.grid}" />`;
+        miniSvg += `<text x="${mpL - 8}" y="${y + 4}" text-anchor="end" fill="${c.muted}" font-family="ui-monospace,monospace" font-size="11">${Math.round(tick).toLocaleString("en-US")}</text>`;
+      });
+      bars.forEach((b, i) => {
+        const cx = mpL + mStep * i + mStep / 2;
+        const bh = Math.max(2, mpT + mPlotH - myPos(b.val));
+        const by = mpT + mPlotH - bh;
+        miniSvg += `<rect x="${cx - mBw / 2}" y="${by}" width="${mBw}" height="${bh}" rx="3" fill="${b.fill}" stroke="${b.stroke}" stroke-width="${b.sw}" />`;
+        miniSvg += `<text x="${cx}" y="${by - 8}" text-anchor="middle" fill="${b.txtColor}" font-family="ui-monospace,monospace" font-size="13.5" font-weight="${b.weight}">${fmtNum(b.val)}</text>`;
+        miniSvg += `<text x="${cx}" y="${mh - 10}" text-anchor="middle" fill="${c.body}" font-family="ui-monospace,monospace" font-size="12" font-weight="${b.weight}">${b.label}</text>`;
+      });
+      miniSvg += `</svg>`;
+
+      const diffPyOrig = t.pyNotes - t.origNotes;
+      const diffRsOrig = t.rsNotes - t.origNotes;
+      const fmtDelta = (n) => (n === 0 ? "0" : n > 0 ? `+${fmtNum(n)}` : `−${fmtNum(Math.abs(n))}`);
+      const origNote = t.id === "river"
+        ? `*Original = extracto de 53.94 s vs. 180.06 s del MP3`
+        : `Comparación sobre la obra completa`;
+
+      const taxSegs = t.tax
+        .filter((x) => x.val > 0)
+        .map((x) => `<div style="width:${(x.val / totalFP) * 100}%;background:${shadeColor(x.shade)}" title="${x.key}: ${x.val}"></div>`)
+        .join("");
+
+      const taxRows = t.tax
+        .map((x) => `
+          <div class="tax-row">
+            <span class="tax-left"><span class="tax-dot" style="background:${shadeColor(x.shade)}"></span>${x.key}</span>
+            <strong>${x.val}</strong>
+          </div>
+        `).join("");
+
+      const isFileProto = window.location.protocol === "file:";
+
+      panelEl.innerHTML = `
+        <div class="dos-head" style="margin-bottom:0">
+          <div>
+            <div class="dos-title">${t.title} <span class="dos-composer">· ${t.composer}</span></div>
+            <div class="dos-meta">
+              <span class="tag">${t.style}</span>
+              <span class="tag">${t.audioSpec}</span>
+              <span class="tag ${t.modeType === "cli" ? "solid" : ""}">${t.mode}</span>
+            </div>
+          </div>
+          <div class="dos-links">
+            <a href="${t.report}">Reporte .md ↗</a>
+          </div>
+        </div>
+
+        <div class="dos-body">
+          <div>
+            <div class="metrics-row">
+              <div class="m-card">
+                <div class="m-label">F1 Onset</div>
+                <div class="m-val">${t.onset.f1.toFixed(2)}%</div>
+                <div class="m-sub">TP ${fmtNum(t.onset.tp)} · FP ${t.onset.fp}</div>
+              </div>
+              <div class="m-card">
+                <div class="m-label">F1 On+Off</div>
+                <div class="m-val">${t.onOff.f1.toFixed(2)}%</div>
+                <div class="m-sub">FN ${t.onOff.fn} · TP ${fmtNum(t.onOff.tp)}</div>
+              </div>
+              <div class="m-card">
+                <div class="m-label">Precision</div>
+                <div class="m-val">${t.onset.p.toFixed(2)}%</div>
+                <div class="m-sub">Recall ${t.onset.r.toFixed(2)}%</div>
+              </div>
+              <div class="m-card">
+                <div class="m-label">Δ Notas</div>
+                <div class="m-val">${diffStr}</div>
+                <div class="m-sub">PB ${t.pyPB} / ${t.rsPB}</div>
+              </div>
+            </div>
+
+            <div class="comp-group">
+              <div class="comp-head">
+                <span>Tiempo de ejecución (${t.mode})</span>
+                <span>Py ${t.pyTime.toFixed(2)}s (${t.pyX.toFixed(1)}x) · Rs ${t.rsTime.toFixed(2)}s (${t.rsX.toFixed(1)}x)</span>
+              </div>
+              <div class="bar-rail"><div class="bar-fill py" style="width:${(t.pyTime / maxTime) * 100}%"></div></div>
+              <div class="bar-rail"><div class="bar-fill rs" style="width:${(t.rsTime / maxTime) * 100}%"></div></div>
+            </div>
+
+            <div class="comp-group">
+              <div class="comp-head">
+                <span>Notas detectadas</span>
+                <span>Py ${fmtNum(t.pyNotes)} · Rs ${fmtNum(t.rsNotes)}</span>
+              </div>
+              <div class="bar-rail"><div class="bar-fill py" style="width:${(t.pyNotes / maxNotes) * 100}%"></div></div>
+              <div class="bar-rail"><div class="bar-fill rs" style="width:${(t.rsNotes / maxNotes) * 100}%"></div></div>
+            </div>
+
+            <div class="side-box mini-chart-box">
+              <div class="side-title">
+                <span>Notas frente al MIDI original</span>
+                <span>${t.id === "river" ? "Extracto*" : "Obra completa"}</span>
+              </div>
+              ${miniSvg}
+              <div class="mini-chart-note">
+                <span>Δ vs. Original: Py <strong>${fmtDelta(diffPyOrig)}</strong> · Rs <strong>${fmtDelta(diffRsOrig)}</strong></span>
+                <span>${origNote}</span>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="side-box">
+              <div class="side-title">
+                <span>Grabación original evaluada</span>
+                <span>YouTube</span>
+              </div>
+              <div class="video-wrap" id="videoWrap">
+                <button type="button" class="yt-facade" id="ytFacade" aria-label="Reproducir ${t.title} de ${t.composer}">
+                  <img src="https://i.ytimg.com/vi/${t.ytId}/hqdefault.jpg" alt="Miniatura de ${t.title} — ${t.composer}" loading="lazy" />
+                  <span class="yt-play" aria-hidden="true"></span>
+                  <span class="yt-badge">${isFileProto ? "Vista previa · abrir en HTTP o YouTube" : "Clic para reproducir"}</span>
+                </button>
+              </div>
+              <div class="yt-actions">
+                <span class="yt-caption">${t.title} · ${t.composer} (${t.durationLabel})</span>
+                <a class="yt-btn" href="${t.youtube}" target="_blank" rel="noopener noreferrer">Abrir en YouTube ↗</a>
+              </div>
+            </div>
+
+            <div class="side-box" style="margin-bottom:0">
+              <div class="side-title">
+                <span>Estabilidad temporal (tol. 300 ms)</span>
+                <span>Δ ${fmtSign(t.drift.delta)} ms</span>
+              </div>
+              <div class="drift-grid">
+                <div class="drift-cell"><div class="lbl">1er Tercio</div><div class="num">${fmtSign(t.drift.t1)} ms</div></div>
+                <div class="drift-cell"><div class="lbl">3er Tercio</div><div class="num">${fmtSign(t.drift.t3)} ms</div></div>
+                <div class="drift-cell"><div class="lbl">Deriva total</div><div class="num">${fmtSign(t.drift.delta)} ms</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="side-box" style="margin-bottom:0">
+          <div class="side-title">
+            <span>Taxonomía de no emparejadas en Rust</span>
+            <span>${totalFP} eventos</span>
+          </div>
+          <div class="tax-bar">${taxSegs}</div>
+          <div class="tax-list-wide">${taxRows}</div>
+        </div>
+      `;
+
+      const facade = document.getElementById("ytFacade");
+      const wrap = document.getElementById("videoWrap");
+      if (facade && wrap) {
+        facade.addEventListener("click", () => {
+          if (isFileProto) {
+            wrap.innerHTML = `
+              <div class="yt-file-msg">
+                <span>YouTube bloquea el reproductor embebido en archivos locales <code>file://</code> (Error 153).<br/>En AWS Amplify o con <code>python -m http.server</code> se reproduce normal.</span>
+                <a href="${t.youtube}" target="_blank" rel="noopener noreferrer">Abrir en YouTube ↗</a>
+              </div>`;
+          } else {
+            wrap.innerHTML = `
+              <iframe
+                src="https://www.youtube-nocookie.com/embed/${t.ytId}?autoplay=1"
+                title="${t.title} — ${t.composer}"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                referrerpolicy="strict-origin-when-cross-origin"
+                allowfullscreen>
+              </iframe>`;
+          }
+        });
+      }
+    }
+
+    renderTabs();
+    renderInspector();
+
+    // --- Interactive Monochrome SVG Charts ---
+    const chartStage = document.getElementById("chartStage");
+    const chartLegend = document.getElementById("chartLegend");
+    const chartCapLeft = document.getElementById("chartCaptionLeft");
+
+    function renderChart(type) {
+      currentChart = type;
+      const c = getThemeColors();
+      const W = 820, H = 290;
+      const padL = 56, padR = 26, padT = 26, padB = 56;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+      const step = plotW / TRACKS.length;
+
+      let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Gráfica comparativa ${type}">`;
+
+      if (type === "f1") {
+        chartLegend.innerHTML = `
+          <span class="leg-item"><span class="swatch rust"></span>F1 Onset (±50 ms)</span>
+          <span class="leg-item"><span class="swatch py"></span>F1 Onset + Offset</span>
+        `;
+        chartCapLeft.textContent = "Eje vertical ampliado (80%–100%) para distinguir con claridad las variaciones por estilo.";
+        const minY = 80, maxY = 100;
+        const yPos = (v) => padT + plotH - ((v - minY) / (maxY - minY)) * plotH;
+
+        [80, 85, 90, 95, 100].forEach((tick) => {
+          const y = yPos(tick);
+          svg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="${c.grid}" />`;
+          svg += `<text x="${padL - 10}" y="${y + 4}" text-anchor="end" fill="${c.muted}" font-family="ui-monospace,monospace" font-size="11">${tick}%</text>`;
+        });
+
+        TRACKS.forEach((t, i) => {
+          const cx = padL + step * i + step / 2;
+          const bw = 34;
+          svg += `<rect x="${cx - bw - 3}" y="${yPos(t.onset.f1)}" width="${bw}" height="${padT + plotH - yPos(t.onset.f1)}" rx="2" fill="${c.rust}" />`;
+          svg += `<text x="${cx - bw/2 - 3}" y="${yPos(t.onset.f1) - 7}" text-anchor="middle" fill="${c.ink}" font-family="ui-monospace,monospace" font-size="10.5" font-weight="700">${t.onset.f1.toFixed(1)}</text>`;
+          svg += `<rect x="${cx + 3}" y="${yPos(t.onOff.f1)}" width="${bw}" height="${padT + plotH - yPos(t.onOff.f1)}" rx="2" fill="${c.py}" opacity="0.82" />`;
+          svg += `<text x="${cx + bw/2 + 3}" y="${yPos(t.onOff.f1) - 7}" text-anchor="middle" fill="${c.muted}" font-family="ui-monospace,monospace" font-size="10.5">${t.onOff.f1.toFixed(1)}</text>`;
+          svg += `<text x="${cx}" y="${H - 27}" text-anchor="middle" fill="${c.ink}" font-family="Georgia,serif" font-size="12.5" font-weight="700">${t.title.replace(" 1st", "")}</text>`;
+          svg += `<text x="${cx}" y="${H - 11}" text-anchor="middle" fill="${c.muted}" font-family="ui-monospace,monospace" font-size="10">${t.composer}</text>`;
+        });
+      } else if (type === "speed") {
+        chartLegend.innerHTML = `
+          <span class="leg-item"><span class="swatch py"></span>Python (x tiempo real)</span>
+          <span class="leg-item"><span class="swatch rust"></span>Rust (x tiempo real)</span>
+        `;
+        chartCapLeft.textContent = "Mayor es más rápido. [INT] = inferencia interna · [CLI] = comando completo en frío.";
+        const maxY = 40;
+        const yPos = (v) => padT + plotH - (v / maxY) * plotH;
+
+        [0, 10, 20, 30, 40].forEach((tick) => {
+          const y = yPos(tick);
+          svg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="${c.grid}" />`;
+          svg += `<text x="${padL - 10}" y="${y + 4}" text-anchor="end" fill="${c.muted}" font-family="ui-monospace,monospace" font-size="11">${tick}x</text>`;
+        });
+
+        TRACKS.forEach((t, i) => {
+          const cx = padL + step * i + step / 2;
+          const bw = 34;
+          svg += `<rect x="${cx - bw - 3}" y="${yPos(t.pyX)}" width="${bw}" height="${padT + plotH - yPos(t.pyX)}" rx="2" fill="${c.py}" opacity="0.82" />`;
+          svg += `<text x="${cx - bw/2 - 3}" y="${yPos(t.pyX) - 7}" text-anchor="middle" fill="${c.muted}" font-family="ui-monospace,monospace" font-size="10.5">${t.pyX.toFixed(1)}x</text>`;
+          svg += `<rect x="${cx + 3}" y="${yPos(t.rsX)}" width="${bw}" height="${padT + plotH - yPos(t.rsX)}" rx="2" fill="${c.rust}" />`;
+          svg += `<text x="${cx + bw/2 + 3}" y="${yPos(t.rsX) - 7}" text-anchor="middle" fill="${c.ink}" font-family="ui-monospace,monospace" font-size="10.5" font-weight="700">${t.rsX.toFixed(1)}x</text>`;
+          svg += `<text x="${cx}" y="${H - 27}" text-anchor="middle" fill="${c.ink}" font-family="Georgia,serif" font-size="12.5" font-weight="700">${t.title.replace(" 1st", "")}</text>`;
+          svg += `<text x="${cx}" y="${H - 11}" text-anchor="middle" fill="${c.muted}" font-family="ui-monospace,monospace" font-size="10">[${t.modeType === 'cli' ? 'CLI' : 'INT'}] ${t.durationLabel}</text>`;
+        });
+      } else if (type === "drift") {
+        chartLegend.innerHTML = `
+          <span class="leg-item"><span class="swatch py"></span>Offset 1er tercio (ms)</span>
+          <span class="leg-item"><span class="swatch rust"></span>Offset 3er tercio (ms)</span>
+        `;
+        chartCapLeft.textContent = "Las barras gemelas confirman la ausencia de deriva acumulada: solo un offset constante de ~2 frames CQT.";
+        const maxY = 30;
+        const yPos = (v) => padT + plotH - (v / maxY) * plotH;
+
+        [0, 10, 20, 30].forEach((tick) => {
+          const y = yPos(tick);
+          svg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="${c.grid}" />`;
+          svg += `<text x="${padL - 10}" y="${y + 4}" text-anchor="end" fill="${c.muted}" font-family="ui-monospace,monospace" font-size="11">${tick} ms</text>`;
+        });
+
+        TRACKS.forEach((t, i) => {
+          const cx = padL + step * i + step / 2;
+          const bw = 28;
+          svg += `<rect x="${cx - bw - 3}" y="${yPos(t.drift.t1)}" width="${bw}" height="${padT + plotH - yPos(t.drift.t1)}" rx="2" fill="${c.py}" opacity="0.82" />`;
+          svg += `<text x="${cx - bw/2 - 3}" y="${yPos(t.drift.t1) - 7}" text-anchor="middle" fill="${c.muted}" font-family="ui-monospace,monospace" font-size="10.5">${t.drift.t1.toFixed(1)}</text>`;
+          svg += `<rect x="${cx + 3}" y="${yPos(t.drift.t3)}" width="${bw}" height="${padT + plotH - yPos(t.drift.t3)}" rx="2" fill="${c.rust}" />`;
+          svg += `<text x="${cx + bw/2 + 3}" y="${yPos(t.drift.t3) - 7}" text-anchor="middle" fill="${c.ink}" font-family="ui-monospace,monospace" font-size="10.5" font-weight="700">${t.drift.t3.toFixed(1)}</text>`;
+          svg += `<text x="${cx}" y="${H - 27}" text-anchor="middle" fill="${c.ink}" font-family="Georgia,serif" font-size="12.5" font-weight="700">${t.title.replace(" 1st", "")}</text>`;
+          svg += `<text x="${cx}" y="${H - 11}" text-anchor="middle" fill="${c.muted}" font-family="ui-monospace,monospace" font-size="10">Δ ${fmtSign(t.drift.delta)} ms</text>`;
+        });
+      } else if (type === "notes") {
+        chartLegend.innerHTML = `
+          <span class="leg-item"><span class="swatch" style="background:var(--bg-page);border:1.5px solid var(--muted);height:7px"></span>Original (.mid)</span>
+          <span class="leg-item"><span class="swatch py"></span>Python</span>
+          <span class="leg-item"><span class="swatch rust"></span>Rust</span>
+        `;
+        chartCapLeft.textContent = "Total de notas por archivo. *En River Flows in You, el MIDI original es un extracto de 53.94 s frente a los 180.06 s del MP3.";
+        const maxY = 3400;
+        const yPos = (v) => padT + plotH - (v / maxY) * plotH;
+
+        [0, 1000, 2000, 3000].forEach((tick) => {
+          const y = yPos(tick);
+          svg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="${c.grid}" />`;
+          svg += `<text x="${padL - 10}" y="${y + 4}" text-anchor="end" fill="${c.muted}" font-family="ui-monospace,monospace" font-size="11">${tick.toLocaleString("en-US")}</text>`;
+        });
+
+        TRACKS.forEach((t, i) => {
+          const cx = padL + step * i + step / 2;
+          const bw = 24;
+          const gap = 4;
+          const xOrig = cx - bw * 1.5 - gap;
+          const xPy = cx - bw * 0.5;
+          const xRs = cx + bw * 0.5 + gap;
+          const titleLabel = t.title === "River Flows in You" ? "River*" : t.title.replace(" 1st", "");
+
+          svg += `<rect x="${xOrig}" y="${yPos(t.origNotes)}" width="${bw}" height="${padT + plotH - yPos(t.origNotes)}" rx="2" fill="${c.bg}" stroke="${c.muted}" stroke-width="1.5" />`;
+          svg += `<text x="${xOrig + bw/2}" y="${yPos(t.origNotes) - 7}" text-anchor="middle" fill="${c.muted}" font-family="ui-monospace,monospace" font-size="9.5">${t.origNotes.toLocaleString("en-US")}</text>`;
+
+          svg += `<rect x="${xPy}" y="${yPos(t.pyNotes)}" width="${bw}" height="${padT + plotH - yPos(t.pyNotes)}" rx="2" fill="${c.py}" opacity="0.85" />`;
+          svg += `<text x="${xPy + bw/2}" y="${yPos(t.pyNotes) - 7}" text-anchor="middle" fill="${c.muted}" font-family="ui-monospace,monospace" font-size="9.5">${t.pyNotes.toLocaleString("en-US")}</text>`;
+
+          svg += `<rect x="${xRs}" y="${yPos(t.rsNotes)}" width="${bw}" height="${padT + plotH - yPos(t.rsNotes)}" rx="2" fill="${c.rust}" />`;
+          svg += `<text x="${xRs + bw/2}" y="${yPos(t.rsNotes) - 7}" text-anchor="middle" fill="${c.ink}" font-family="ui-monospace,monospace" font-size="9.5" font-weight="700">${t.rsNotes.toLocaleString("en-US")}</text>`;
+
+          svg += `<text x="${cx}" y="${H - 27}" text-anchor="middle" fill="${c.ink}" font-family="Georgia,serif" font-size="12.5" font-weight="700">${titleLabel}</text>`;
+          svg += `<text x="${cx}" y="${H - 11}" text-anchor="middle" fill="${c.muted}" font-family="ui-monospace,monospace" font-size="10">${t.composer}</text>`;
+        });
+      }
+
+      svg += `</svg>`;
+      chartStage.innerHTML = svg;
+    }
+
+    document.querySelectorAll(".chart-tab[data-chart]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".chart-tab[data-chart]").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderChart(btn.dataset.chart);
+      });
+    });
+    renderChart("f1");
+
+    // --- Original PNG Artifact Tabs ---
+    const ARTIFACTS = [
+      {
+        src: "Benchmark/graficas/01_paridad_f1_py_vs_rs.png",
+        alt: "Fidelidad Musical Python vs Rust",
+        caption: "Qué tan parecidas quedaron las notas detectadas por Rust y Python en las 5 canciones."
+      },
+      {
+        src: "Benchmark/graficas/02_conteo_notas_py_vs_rs.png",
+        alt: "Conteo de Notas Python vs Rust",
+        caption: "Total de notas que encontró cada versión en cada obra (prácticamente el mismo número)."
+      },
+      {
+        src: "Benchmark/graficas/03_tiempo_y_rtf_py_vs_rs.png",
+        alt: "Tiempo y RTF Python vs Rust",
+        caption: "Cuánto tardó cada versión en procesar el audio completo y cuántas veces más rápido que tiempo real fue."
+      },
+      {
+        src: "Benchmark/graficas/04_estabilidad_temporal_drift.png",
+        alt: "Estabilidad Temporal y Deriva",
+        caption: "Cómo se mantiene el ritmo del inicio al final de cada pieza y el desglose de las pequeñas diferencias."
+      }
+    ];
+    const artShot = document.getElementById("artifactShot");
+    const artImg = document.getElementById("artifactImg");
+    const artCounter = document.getElementById("artifactCounter");
+    const artCap = document.getElementById("artifactCaptionLeft");
+    document.querySelectorAll(".artifact-tab").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const idx = Number(btn.dataset.artifact);
+        const item = ARTIFACTS[idx];
+        document.querySelectorAll(".artifact-tab").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        artImg.src = item.src;
+        artImg.alt = item.alt;
+        artShot.dataset.src = item.src;
+        artShot.dataset.alt = item.alt;
+        artCounter.textContent = `${idx + 1} / ${ARTIFACTS.length} · PNG`;
+        artCap.textContent = item.caption;
+      });
+    });
+
+    // --- Lightbox ---
+    const lb = document.getElementById("lightbox");
+    const lbImg = document.getElementById("lbImg");
+    const closeLb = () => { lb.classList.remove("open"); lb.setAttribute("aria-hidden", "true"); };
+    document.querySelectorAll(".shot").forEach((fig) => {
+      fig.addEventListener("click", () => {
+        lbImg.src = fig.dataset.src;
+        lbImg.alt = fig.dataset.alt;
+        lb.classList.add("open");
+        lb.setAttribute("aria-hidden", "false");
+      });
+    });
+    document.getElementById("lbClose").addEventListener("click", closeLb);
+    lb.addEventListener("click", (e) => { if (e.target === lb) closeLb(); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeLb(); });
+  </script>
+  <!-- Floating Collapsible Hardware Sidebar -->
+  <aside class="env-dock" id="envDock" aria-label="Hardware y entorno de prueba">
+    <button type="button" class="env-tab" id="envOpen" aria-expanded="false" aria-controls="envDrawer" aria-label="Mostrar hardware de prueba" title="Hardware de prueba">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="6" y="6" width="12" height="12" rx="2" />
+        <rect x="9.5" y="9.5" width="5" height="5" rx="0.5" />
+        <path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4" />
+      </svg>
+    </button>
+    <div class="env-drawer" id="envDrawer" role="region" aria-label="Especificaciones del entorno">
+      <div class="env-drawer-head">
+        <div>
+          <div class="env-drawer-kicker">Entorno de prueba</div>
+          <div class="env-drawer-title">Hardware y versiones</div>
+        </div>
+        <button type="button" class="env-close" id="envClose" aria-label="Ocultar hardware">Ocultar ×</button>
+      </div>
+      <div class="env-rows">
+        <div class="env-row"><span class="ek">Equipo</span><span class="ev">HP Victus 15</span></div>
+        <div class="env-row"><span class="ek">CPU</span><span class="ev">Ryzen 5 8645HS</span></div>
+        <div class="env-row"><span class="ek">Núcleos</span><span class="ev">6C / 12T · 5.0 GHz</span></div>
+        <div class="env-row"><span class="ek">RAM</span><span class="ev">15.3 GB</span></div>
+        <div class="env-row"><span class="ek">Sistema</span><span class="ev">Win 11 Home (26H2)</span></div>
+        <div class="env-row"><span class="ek">Rust</span><span class="ev">rustc 1.100.1</span></div>
+        <div class="env-row"><span class="ek">Python</span><span class="ev">Python 3.10.11</span></div>
+      </div>
+      <div class="env-foot">
+        Inferencia ejecutada en CPU. Haz clic fuera del panel o presiona Esc para cerrarlo.
+      </div>
+    </div>
+  </aside>
+
+  <script>
+    (function () {
+      const dock = document.getElementById("envDock");
+      const openBtn = document.getElementById("envOpen");
+      const closeBtn = document.getElementById("envClose");
+      const setDock = (open) => {
+        dock.classList.toggle("is-open", open);
+        openBtn.setAttribute("aria-expanded", String(open));
+      };
+      openBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        setDock(true);
+      });
+      closeBtn.addEventListener("click", () => setDock(false));
+      document.addEventListener("click", (e) => {
+        if (dock.classList.contains("is-open") && !dock.contains(e.target)) {
+          setDock(false);
+        }
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && dock.classList.contains("is-open")) setDock(false);
+      });
+    })();
+  </script>
+  <script>
+    (function () {
+      // --- Minimal Standard MIDI File (SMF Type 0/1) Parser ---
+      function parseMidi(buffer) {
+        const view = new DataView(buffer);
+        let pos = 0;
+        const readStr = (n) => {
+          let s = "";
+          for (let i = 0; i < n; i++) s += String.fromCharCode(view.getUint8(pos++));
+          return s;
+        };
+        const readU32 = () => { const v = view.getUint32(pos); pos += 4; return v; };
+        const readU16 = () => { const v = view.getUint16(pos); pos += 2; return v; };
+        const readVLQ = () => {
+          let val = 0, b;
+          do { b = view.getUint8(pos++); val = (val << 7) | (b & 0x7f); } while (b & 0x80);
+          return val;
+        };
+
+        if (readStr(4) !== "MThd") throw new Error("Archivo MIDI no válido");
+        const headerLen = readU32();
+        readU16(); // format
+        const numTracks = readU16();
+        const division = readU16();
+        pos = 8 + headerLen;
+
+        const tpq = (division & 0x8000) ? 480 : division;
+        const rawEvents = [];
+
+        for (let t = 0; t < numTracks; t++) {
+          if (pos + 8 > view.byteLength) break;
+          const chunkId = readStr(4);
+          const chunkLen = readU32();
+          const end = Math.min(pos + chunkLen, view.byteLength);
+          if (chunkId !== "MTrk") { pos = end; continue; }
+
+          let tick = 0;
+          let runningStatus = 0;
+          while (pos < end) {
+            tick += readVLQ();
+            if (pos >= end) break;
+            let status = view.getUint8(pos);
+            if (status < 0x80) {
+              status = runningStatus;
+            } else {
+              pos++;
+              if (status < 0xf0) runningStatus = status;
+            }
+            const type = status & 0xf0;
+            if (status === 0xff) {
+              const metaType = view.getUint8(pos++);
+              const len = readVLQ();
+              if (metaType === 0x51 && len === 3 && pos + 3 <= end) {
+                const us = (view.getUint8(pos) << 16) | (view.getUint8(pos + 1) << 8) | view.getUint8(pos + 2);
+                rawEvents.push({ tick, kind: "tempo", us });
+              }
+              pos += len;
+            } else if (status === 0xf0 || status === 0xf7) {
+              pos += readVLQ();
+            } else if (type === 0x90 || type === 0x80) {
+              const note = view.getUint8(pos++);
+              const vel = view.getUint8(pos++);
+              if (type === 0x90 && vel > 0) {
+                rawEvents.push({ tick, kind: "on", note, vel });
+              } else {
+                rawEvents.push({ tick, kind: "off", note, vel: 0 });
+              }
+            } else if (type === 0xc0 || type === 0xd0) {
+              pos += 1;
+            } else {
+              pos += 2;
+            }
+          }
+          pos = end;
+        }
+
+        rawEvents.sort((a, b) => a.tick - b.tick || (a.kind === "tempo" ? -1 : b.kind === "tempo" ? 1 : a.kind === "off" ? -1 : 1));
+
+        let usPerBeat = 500000;
+        let lastTick = 0;
+        let elapsed = 0;
+        const active = new Map();
+        const notes = [];
+
+        for (const ev of rawEvents) {
+          if (ev.tick > lastTick) {
+            elapsed += ((ev.tick - lastTick) / tpq) * (usPerBeat / 1e6);
+            lastTick = ev.tick;
+          }
+          if (ev.kind === "tempo") {
+            usPerBeat = ev.us;
+          } else if (ev.kind === "on") {
+            if (!active.has(ev.note)) active.set(ev.note, []);
+            active.get(ev.note).push({ start: elapsed, vel: ev.vel });
+          } else if (ev.kind === "off") {
+            const stack = active.get(ev.note);
+            if (stack && stack.length) {
+              const open = stack.shift();
+              if (elapsed - open.start >= 0.015) {
+                notes.push({ midi: ev.note, start: open.start, end: Math.max(elapsed, open.start + 0.05), vel: open.vel });
+              }
+            }
+          }
+        }
+        for (const [midi, stack] of active.entries()) {
+          for (const open of stack) {
+            notes.push({ midi, start: open.start, end: Math.max(elapsed, open.start + 0.2), vel: open.vel });
+          }
+        }
+        notes.sort((a, b) => a.start - b.start || a.midi - b.midi);
+        const duration = notes.reduce((m, n) => Math.max(m, n.end), 0);
+        return { notes, duration };
+      }
+
+      // --- State & Elements ---
+      const mpCanvas = document.getElementById("mpCanvas");
+      if (!mpCanvas) return;
+      const mpCtx = mpCanvas.getContext("2d");
+      const mpPlayBtn = document.getElementById("mpPlayBtn");
+      const mpRestartBtn = document.getElementById("mpRestartBtn");
+      const mpSeek = document.getElementById("mpSeek");
+      const mpTime = document.getElementById("mpTime");
+      const mpStatus = document.getElementById("mpStatus");
+      const mpVolume = document.getElementById("mpVolume");
+      const mpMetaInfo = document.getElementById("mpMetaInfo");
+
+      let currentTrackIdx = 3; // Clair de Lune by default
+      let currentVer = "rust"; // rust | py | orig
+      let parsed = { notes: [], duration: 0 };
+      let isPlaying = false;
+      let playStartCtxTime = 0;
+      let playOffsetSec = 0;
+      let nextNoteIdx = 0;
+      let audioCtx = null;
+      let masterGain = null;
+      let activeVoices = 0;
+
+      const isBlack = (m) => [1, 3, 6, 8, 10].includes(m % 12);
+      const midiToFreq = (m) => 440 * Math.pow(2, (m - 69) / 12);
+      const fmtTime = (s) => {
+        const t = Math.max(0, Math.floor(s));
+        return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`;
+      };
+
+
+      function ensureAudio() {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          masterGain = audioCtx.createGain();
+          masterGain.gain.value = Number(mpVolume.value);
+          masterGain.connect(audioCtx.destination);
+        }
+        if (audioCtx.state === "suspended") audioCtx.resume();
+      }
+
+      function scheduleNote(n, when) {
+        if (!audioCtx || activeVoices > 36) return;
+        const dur = Math.min(Math.max(n.end - n.start, 0.08), 4.5);
+        const freq = midiToFreq(n.midi);
+        const velGain = Math.min(0.24, Math.max(0.03, (n.vel / 127) * 0.22));
+
+        const osc1 = audioCtx.createOscillator();
+        const osc2 = audioCtx.createOscillator();
+        const filt = audioCtx.createBiquadFilter();
+        const env = audioCtx.createGain();
+
+        osc1.type = "triangle";
+        osc1.frequency.setValueAtTime(freq, when);
+        osc2.type = "sine";
+        osc2.frequency.setValueAtTime(freq * 2, when);
+
+        const g2 = audioCtx.createGain();
+        g2.gain.value = 0.22;
+
+        filt.type = "lowpass";
+        filt.frequency.setValueAtTime(Math.min(4800, freq * 6 + 600), when);
+        filt.frequency.exponentialRampToValueAtTime(Math.max(420, freq * 2.2), when + dur);
+
+        env.gain.setValueAtTime(0.0001, when);
+        env.gain.linearRampToValueAtTime(velGain, when + 0.012);
+        env.gain.exponentialRampToValueAtTime(Math.max(0.0005, velGain * 0.45), when + Math.min(0.28, dur * 0.6));
+        env.gain.exponentialRampToValueAtTime(0.0001, when + dur + 0.14);
+
+        osc1.connect(filt);
+        osc2.connect(g2);
+        g2.connect(filt);
+        filt.connect(env);
+        env.connect(masterGain);
+
+        activeVoices++;
+        osc1.start(when);
+        osc2.start(when);
+        osc1.stop(when + dur + 0.16);
+        osc2.stop(when + dur + 0.16);
+        osc1.onended = () => { activeVoices = Math.max(0, activeVoices - 1); };
+      }
+
+      function getCurrentTime() {
+        if (!isPlaying || !audioCtx) return playOffsetSec;
+        return playOffsetSec + (audioCtx.currentTime - playStartCtxTime);
+      }
+
+      function findNextNoteIdx(sec) {
+        let i = 0;
+        while (i < parsed.notes.length && parsed.notes[i].start < sec) i++;
+        return i;
+      }
+
+      function stopPlayback() {
+        if (isPlaying && audioCtx) {
+          playOffsetSec = Math.min(parsed.duration, getCurrentTime());
+        }
+        isPlaying = false;
+        mpPlayBtn.textContent = "▶ Reproducir";
+      }
+
+      function startPlayback() {
+        if (!parsed.notes.length) return;
+        ensureAudio();
+        if (playOffsetSec >= parsed.duration - 0.1) playOffsetSec = 0;
+        playStartCtxTime = audioCtx.currentTime;
+        nextNoteIdx = findNextNoteIdx(playOffsetSec);
+        isPlaying = true;
+        mpPlayBtn.textContent = "❚❚ Pausar";
+      }
+
+      async function loadCurrentMidi() {
+        stopPlayback();
+        playOffsetSec = 0;
+        nextNoteIdx = 0;
+        const tr = TRACKS[currentTrackIdx];
+        const url = tr.midis[currentVer];
+        const label = currentVer === "rust" ? "Rust (.mid)" : currentVer === "py" ? "Python (.mid)" : "Original (.mid)";
+        mpStatus.textContent = `Cargando ${tr.title} · ${label}…`;
+
+        // Sync download links inside the 3 prominent version buttons
+        const dlRust = document.getElementById("dlRust");
+        const dlPy = document.getElementById("dlPy");
+        const dlOrig = document.getElementById("dlOrig");
+        if (dlRust) dlRust.href = tr.midis.rust;
+        if (dlPy) dlPy.href = tr.midis.py;
+        if (dlOrig) dlOrig.href = tr.midis.orig;
+
+        if (window.location.protocol === "file:") {
+          parsed = { notes: [], duration: 0 };
+          mpStatus.textContent = "Abre http://localhost:8000 o AWS Amplify para reproducir el MIDI";
+          mpMetaInfo.textContent = "0 notas · —";
+          mpTime.textContent = "0:00 / 0:00";
+          return;
+        }
+        try {
+          const res = await fetch(url);
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const buf = await res.arrayBuffer();
+          parsed = parseMidi(buf);
+          mpSeek.max = Math.max(1, parsed.duration);
+          mpSeek.value = 0;
+          mpTime.textContent = `0:00 / ${fmtTime(parsed.duration)}`;
+          mpStatus.textContent = `${tr.title} · ${label}`;
+          mpMetaInfo.textContent = `${parsed.notes.length.toLocaleString("en-US")} notas · ${fmtTime(parsed.duration)}`;
+        } catch (err) {
+          parsed = { notes: [], duration: 0 };
+          mpStatus.textContent = `No se pudo cargar el .mid (${err.message}).`;
+        }
+      }
+
+      // Keyboard + Falling Notes Canvas Renderer
+      const MIN_MIDI = 21; // A0 (88 teclas)
+      const MAX_MIDI = 108; // C8
+      const WHITE_NOTES = [];
+      for (let m = MIN_MIDI; m <= MAX_MIDI; m++) if (!isBlack(m)) WHITE_NOTES.push(m);
+
+      function keyGeom(midi, W) {
+        const wWidth = W / WHITE_NOTES.length;
+        if (!isBlack(midi)) {
+          const idx = WHITE_NOTES.indexOf(midi);
+          return { x: idx * wWidth, w: wWidth, black: false };
+        }
+        const prevIdx = WHITE_NOTES.indexOf(midi - 1);
+        const bw = wWidth * 0.62;
+        return { x: (prevIdx + 1) * wWidth - bw / 2, w: bw, black: true };
+      }
+
+      function renderLoop() {
+        const nowSec = getCurrentTime();
+        if (isPlaying) {
+          // Lookahead scheduler
+          const horizon = nowSec + 0.14;
+          while (nextNoteIdx < parsed.notes.length && parsed.notes[nextNoteIdx].start <= horizon) {
+            const n = parsed.notes[nextNoteIdx++];
+            const when = playStartCtxTime + (n.start - playOffsetSec);
+            if (when >= audioCtx.currentTime - 0.03) scheduleNote(n, Math.max(audioCtx.currentTime, when));
+          }
+          if (nowSec >= parsed.duration) {
+            stopPlayback();
+            playOffsetSec = 0;
+          }
+          mpSeek.value = Math.min(parsed.duration, nowSec);
+          mpTime.textContent = `${fmtTime(nowSec)} / ${fmtTime(parsed.duration)}`;
+        }
+
+        // Draw
+        const W = mpCanvas.width;
+        const H = mpCanvas.height;
+        const kbH = 128;
+        const rollH = H - kbH;
+        const lookAheadSec = 3.2;
+        const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+        const bg = isDark ? "#0c0c0b" : "#fafafa";
+        const grid = isDark ? "rgba(244,244,240,0.06)" : "rgba(17,17,16,0.06)";
+        const noteFill = isDark ? "#f4f4f0" : "#111110";
+        const noteBlackFill = isDark ? "#a3a39b" : "#4a4a45";
+        const whiteKeyBg = isDark ? "#1a1a18" : "#ffffff";
+        const whiteKeyBorder = isDark ? "#2d2d2a" : "#d8d8d3";
+        const blackKeyBg = isDark ? "#090908" : "#1d1d1b";
+        const activeKeyBg = isDark ? "#f4f4f0" : "#111110";
+
+        mpCtx.clearRect(0, 0, W, H);
+        mpCtx.fillStyle = bg;
+        mpCtx.fillRect(0, 0, W, rollH);
+
+        // Vertical octave guide lines
+        mpCtx.strokeStyle = grid;
+        mpCtx.lineWidth = 1;
+        for (let m = MIN_MIDI; m <= MAX_MIDI; m++) {
+          if (m % 12 === 0) {
+            const g = keyGeom(m, W);
+            mpCtx.beginPath(); mpCtx.moveTo(g.x, 0); mpCtx.lineTo(g.x, rollH); mpCtx.stroke();
+          }
+        }
+
+        // Active keys set & falling bars
+        const activeSet = new Set();
+        for (const n of parsed.notes) {
+          if (n.end < nowSec - 0.05) continue;
+          if (n.start > nowSec + lookAheadSec) break;
+          if (n.midi < MIN_MIDI || n.midi > MAX_MIDI) continue;
+          if (n.start <= nowSec && n.end >= nowSec) activeSet.add(n.midi);
+
+          const g = keyGeom(n.midi, W);
+          const yBottom = rollH - ((n.start - nowSec) / lookAheadSec) * rollH;
+          const yTop = rollH - ((n.end - nowSec) / lookAheadSec) * rollH;
+          const top = Math.max(0, yTop);
+          const bot = Math.min(rollH, yBottom);
+          if (bot <= top) continue;
+
+          mpCtx.fillStyle = g.black ? noteBlackFill : noteFill;
+          mpCtx.beginPath();
+          mpCtx.roundRect(g.x + 1, top, Math.max(3, g.w - 2), Math.max(3, bot - top), 2);
+          mpCtx.fill();
+        }
+
+        // Strike line
+        mpCtx.strokeStyle = isDark ? "rgba(244,244,240,0.45)" : "rgba(17,17,16,0.35)";
+        mpCtx.lineWidth = 1.5;
+        mpCtx.beginPath(); mpCtx.moveTo(0, rollH); mpCtx.lineTo(W, rollH); mpCtx.stroke();
+
+        // Draw white keys
+        for (const m of WHITE_NOTES) {
+          const g = keyGeom(m, W);
+          mpCtx.fillStyle = activeSet.has(m) ? activeKeyBg : whiteKeyBg;
+          mpCtx.fillRect(g.x, rollH, g.w, kbH);
+          mpCtx.strokeStyle = whiteKeyBorder;
+          mpCtx.lineWidth = 1;
+          mpCtx.strokeRect(g.x, rollH, g.w, kbH);
+        }
+        // Draw black keys
+        for (let m = MIN_MIDI; m <= MAX_MIDI; m++) {
+          if (!isBlack(m)) continue;
+          const g = keyGeom(m, W);
+          mpCtx.fillStyle = activeSet.has(m) ? activeKeyBg : blackKeyBg;
+          mpCtx.fillRect(g.x, rollH, g.w, kbH * 0.62);
+          if (activeSet.has(m)) {
+            mpCtx.strokeStyle = isDark ? "#0c0c0b" : "#f4f4f0";
+            mpCtx.lineWidth = 1;
+            mpCtx.strokeRect(g.x, rollH, g.w, kbH * 0.62);
+          }
+        }
+
+        requestAnimationFrame(renderLoop);
+      }
+
+      // Wire controls
+      mpPlayBtn.addEventListener("click", () => (isPlaying ? stopPlayback() : startPlayback()));
+      mpRestartBtn.addEventListener("click", () => {
+        const wasPlaying = isPlaying;
+        stopPlayback();
+        playOffsetSec = 0;
+        nextNoteIdx = 0;
+        mpSeek.value = 0;
+        mpTime.textContent = `0:00 / ${fmtTime(parsed.duration)}`;
+        if (wasPlaying) startPlayback();
+      });
+      mpSeek.addEventListener("input", () => {
+        const val = Number(mpSeek.value);
+        const wasPlaying = isPlaying;
+        stopPlayback();
+        playOffsetSec = val;
+        nextNoteIdx = findNextNoteIdx(val);
+        mpTime.textContent = `${fmtTime(val)} / ${fmtTime(parsed.duration)}`;
+        if (wasPlaying) startPlayback();
+      });
+      mpVolume.addEventListener("input", () => {
+        if (masterGain) masterGain.gain.value = Number(mpVolume.value);
+      });
+      const setActiveVerCards = (ver) => {
+        document.querySelectorAll(".mp-ver-btn").forEach((b) => {
+          const isAct = b.dataset.ver === ver;
+          b.classList.toggle("active", isAct);
+          const state = b.querySelector(".mp-vc-state");
+          if (state) state.textContent = isAct ? "Activo" : "Escuchar";
+        });
+      };
+      document.querySelectorAll(".mp-ver-btn").forEach((btn) => {
+        const activate = () => {
+          currentVer = btn.dataset.ver;
+          setActiveVerCards(currentVer);
+          loadCurrentMidi();
+        };
+        btn.addEventListener("click", activate);
+        btn.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            activate();
+          }
+        });
+      });
+
+      // Keep integrated 88-key MIDI player synced with the unified song selector tabs
+      window.syncMidiTrack = (trackId, ver) => {
+        const idx = TRACKS.findIndex((t) => t.id === trackId);
+        if (idx >= 0) currentTrackIdx = idx;
+        if (ver) {
+          currentVer = ver;
+          setActiveVerCards(currentVer);
+        }
+        loadCurrentMidi();
+      };
+
+      loadCurrentMidi();
+      requestAnimationFrame(renderLoop);
+    })();
   </script>
 </body>
 </html>

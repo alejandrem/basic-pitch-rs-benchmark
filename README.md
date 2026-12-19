@@ -65,7 +65,7 @@ Dataset completo de 5 piezas de piano solo que cubren barroco rápido, virtuosis
 
 Cada obra cuenta con su propio reporte técnico con tablas de *Precision*, *Recall*, *F1-score*, deriva por tercios y taxonomía de eventos:
 
-- **[BENCHMARK_WINTER.md](Benchmark/dataset_pruebas/BENCHMARK_WINTER.md)** — Vivaldi: *Winter* (`Benchmark/dataset_pruebas/`)
+- **[BENCHMARK_WINTER.md](Benchmark/dataset_pruebas/winter%20vivaldi/BENCHMARK_WINTER.md)** — Vivaldi: *Winter* (`Benchmark/dataset_pruebas/winter vivaldi/`)
 - **[BENCHMARK_SUMMER.md](Benchmark/dataset_pruebas/summer%20vivaldi/BENCHMARK_SUMMER.md)** — Vivaldi: *Summer* (`Benchmark/dataset_pruebas/summer vivaldi/`)
 - **[BENCHMARK_RIVER_FLOW.md](Benchmark/dataset_pruebas/river%20flows%20in%20you/BENCHMARK_RIVER_FLOW.md)** — Yiruma: *River Flows in You* (`Benchmark/dataset_pruebas/river flows in you/`)
 - **[BENCHMARK_CLAIR_DE_LUNE.md](Benchmark/dataset_pruebas/clair%20de%20lune/BENCHMARK_CLAIR_DE_LUNE.md)** — Claude Debussy: *Clair de Lune* (`Benchmark/dataset_pruebas/clair de lune/`)
